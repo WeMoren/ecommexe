@@ -1,11 +1,9 @@
-
 "use client";
 
 import {
   createContext,
   useContext,
-  useEffect,
-  useState,
+  useSyncExternalStore,
 } from "react";
 
 import type { Product } from "../data/products";
@@ -25,6 +23,62 @@ type CartContextType = {
   cartTotal: number;
 };
 
+const STORAGE_KEY = "ecommexe-cart";
+const EMPTY_CART: CartItem[] = [];
+
+const listeners = new Set<() => void>();
+
+let cachedStorageValue: string | null | undefined;
+let cachedCart: CartItem[] = EMPTY_CART;
+
+function getCartSnapshot(): CartItem[] {
+  const savedCart = localStorage.getItem(STORAGE_KEY);
+
+  if (savedCart === cachedStorageValue) {
+    return cachedCart;
+  }
+
+  cachedStorageValue = savedCart;
+
+  if (!savedCart) {
+    cachedCart = EMPTY_CART;
+    return cachedCart;
+  }
+
+  try {
+    const parsedCart: unknown = JSON.parse(savedCart);
+
+    cachedCart = Array.isArray(parsedCart) ? parsedCart : EMPTY_CART;
+  } catch {
+    cachedCart = EMPTY_CART;
+  }
+
+  return cachedCart;
+}
+
+function getServerSnapshot(): CartItem[] {
+  return EMPTY_CART;
+}
+
+function subscribe(callback: () => void) {
+  listeners.add(callback);
+
+  return () => {
+    listeners.delete(callback);
+  };
+}
+
+function saveCart(nextCart: CartItem[]) {
+  const serializedCart = JSON.stringify(nextCart);
+
+  localStorage.setItem(STORAGE_KEY, serializedCart);
+
+  cachedStorageValue = serializedCart;
+  cachedCart = nextCart;
+
+  listeners.forEach((listener) => listener());
+}
+
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({
@@ -32,67 +86,52 @@ export function CartProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const [cart, setCart] = useState<CartItem[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  useEffect(() => {
-    const savedCart = localStorage.getItem("ecommexe-cart");
-
-    if (savedCart) {
-      try {
-        setCart(JSON.parse(savedCart));
-      } catch {
-        localStorage.removeItem("ecommexe-cart");
-      }
-    }
-
-    setIsLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem("ecommexe-cart", JSON.stringify(cart));
-    }
-  }, [cart, isLoaded]);
+  const cart = useSyncExternalStore(
+    subscribe,
+    getCartSnapshot,
+    getServerSnapshot
+  );
 
   function addToCart(product: Product, quantity = 1) {
-    setCart((currentCart) => {
-      const existingItem = currentCart.find(
-        (item) => item.product.id === product.id
-      );
+    const currentCart = getCartSnapshot();
 
-      if (existingItem) {
-        return currentCart.map((item) =>
+    const existingItem = currentCart.find(
+      (item) => item.product.id === product.id
+    );
+
+    const nextCart = existingItem
+      ? currentCart.map((item) =>
           item.product.id === product.id
             ? { ...item, quantity: item.quantity + quantity }
             : item
-        );
-      }
+        )
+      : [...currentCart, { product, quantity }];
 
-      return [...currentCart, { product, quantity }];
-    });
+    saveCart(nextCart);
   }
 
   function updateQuantity(productId: number, quantity: number) {
     if (quantity < 1) return;
 
-    setCart((currentCart) =>
-      currentCart.map((item) =>
-        item.product.id === productId
-          ? { ...item, quantity }
-          : item
-      )
+    const nextCart = getCartSnapshot().map((item) =>
+      item.product.id === productId
+        ? { ...item, quantity }
+        : item
     );
+
+    saveCart(nextCart);
   }
 
   function removeFromCart(productId: number) {
-    setCart((currentCart) =>
-      currentCart.filter((item) => item.product.id !== productId)
+    const nextCart = getCartSnapshot().filter(
+      (item) => item.product.id !== productId
     );
+
+    saveCart(nextCart);
   }
 
   function clearCart() {
-    setCart([]);
+    saveCart(EMPTY_CART);
   }
 
   const cartCount = cart.reduce(

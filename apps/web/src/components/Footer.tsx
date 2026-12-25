@@ -1,22 +1,22 @@
-
+import Image from "next/image";
+import Link from "next/link";
 import { Mail, Phone, MapPin } from "lucide-react";
 import styles from "./Footer.module.css";
 import CurrentYear from "./CurrentYear";
-
 
 export default function Footer() {
   return (
     <footer className={styles.footer}>
       <div className={styles.footerMain}>
         <div className={styles.footerBrand}>
-          <a href="/" aria-label="EcommExe homepage">
-            <img
+          <Link href="/" aria-label="EcommExe homepage">
+            <Image
               src="/images/branding/ecommexe-logo-dark.png"
               alt="EcommExe"
               width={190}
               height={48}
             />
-          </a>
+          </Link>
 
           <p>
             Modern shopping. Made simple. Discover quality products
@@ -42,20 +42,20 @@ export default function Footer() {
 
         <div className={styles.footerColumn}>
           <h3>Explore</h3>
-          <a href="/">Home</a>
-          <a href="/products">All Products</a>
-          <a href="/category/electronics">Electronics</a>
-          <a href="/category/fashion">Fashion</a>
-          <a href="/category/home-and-living">Home & Living</a>
+          <Link href="/">Home</Link>
+          <Link href="/products">All Products</Link>
+          <Link href="/category/electronics">Electronics</Link>
+          <Link href="/category/fashion">Fashion</Link>
+          <Link href="/category/home-and-living">Home & Living</Link>
         </div>
 
         <div className={styles.footerColumn}>
           <h3>Customer Service</h3>
-          <a href="/help">Help Centre</a>
-          <a href="/shipping">Shipping Information</a>
-          <a href="/returns">Returns & Refunds</a>
-          <a href="/faqs">FAQs</a>
-          <a href="/contact">Contact Us</a>
+          <Link href="/help">Help Centre</Link>
+          <Link href="/shipping">Shipping Information</Link>
+          <Link href="/returns">Returns & Refunds</Link>
+          <Link href="/faqs">FAQs</Link>
+          <Link href="/contact">Contact Us</Link>
         </div>
 
         <div className={styles.footerColumn}>
@@ -69,8 +69,8 @@ export default function Footer() {
       <div className={styles.footerBottom}>
         <p>© <CurrentYear /> EcommExe. All rights reserved.</p>
         <div>
-          <a href="/privacy">Privacy Policy</a>
-          <a href="/terms">Terms & Conditions</a>
+          <Link href="/privacy">Privacy Policy</Link>
+          <Link href="/terms">Terms & Conditions</Link>
         </div>
       </div>
     </footer>

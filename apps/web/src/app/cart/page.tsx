@@ -1,6 +1,6 @@
-
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ShoppingBag, Minus, Plus, Trash2, ArrowRight } from "lucide-react";
 
@@ -28,7 +28,7 @@ export default function CartPage() {
           <div className={styles.emptyCart}>
             <ShoppingBag size={55} strokeWidth={1.4} />
             <h2>Your cart is empty</h2>
-            <p>You haven't added any products to your cart yet.</p>
+            <p>You haven&apos;t added any products to your cart yet.</p>
             <Link href="/products" className={styles.shopButton}>
               Start shopping <ArrowRight size={17} />
             </Link>
@@ -46,11 +46,21 @@ export default function CartPage() {
                   className={styles.cartItem}
                   key={item.product.id}
                 >
-                  <Link href={`/products/${item.product.id}`}>
-                    <img
+                  <Link
+                    href={`/products/${item.product.id}`}
+                    style={{
+                      position: "relative",
+                      display: "block",
+                      width: "100%",
+                      height: "100%",
+                    }}
+                  >
+                    <Image
                       src={item.product.image}
                       alt={item.product.name}
                       className={styles.productImage}
+                      fill
+                      sizes="(max-width: 750px) 75px, (max-width: 1000px) 90px, 115px"
                     />
                   </Link>
 

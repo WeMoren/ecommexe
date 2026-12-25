@@ -1,13 +1,8 @@
-"use client";
+async function getCurrentYear() {
+  "use cache";
+  return new Date().getFullYear();
+}
 
-import { useEffect, useState } from "react";
-
-export default function CurrentYear() {
-  const [year, setYear] = useState<number | null>(null);
-
-  useEffect(() => {
-    setYear(new Date().getFullYear());
-  }, []);
-
-  return <>{year ?? 2026}</>;
+export default async function CurrentYear() {
+  return <>{await getCurrentYear()}</>;
 }
