@@ -1,0 +1,136 @@
+
+export type Product = {
+  id: number;
+  name: string;
+  category: string;
+  price: number;
+  oldPrice: number | null;
+  image: string;
+  rating: number;
+  reviews: number;
+  discount: string | null;
+  description: string;
+};
+
+export const products: Product[] = [
+  {
+    id: 1,
+    name: "Wireless Bluetooth Headphones",
+    category: "Electronics",
+    price: 45000,
+    oldPrice: 60000,
+    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600",
+    rating: 4.8,
+    reviews: 124,
+    discount: "25% OFF",
+    description: "Enjoy your favourite music with these wireless Bluetooth headphones, designed for convenient everyday listening.",
+  },
+  {
+    id: 2,
+    name: "Classic Everyday Sneakers",
+    category: "Fashion",
+    price: 38500,
+    oldPrice: 45000,
+    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",
+    rating: 4.6,
+    reviews: 89,
+    discount: "14% OFF",
+    description: "A versatile pair of everyday sneakers designed to complement casual outfits.",
+  },
+  {
+    id: 3,
+    name: "Modern Table Lamp",
+    category: "Home & Living",
+    price: 22000,
+    oldPrice: null,
+    image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600",
+    rating: 4.7,
+    reviews: 56,
+    discount: null,
+    description: "Add a modern touch to your living space with this decorative table lamp.",
+  },
+  {
+    id: 4,
+    name: "Smartphone",
+    category: "Phones & Tablets",
+    price: 185000,
+    oldPrice: 210000,
+    image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600",
+    rating: 4.9,
+    reviews: 203,
+    discount: "12% OFF",
+    description: "A modern smartphone for everyday communication, entertainment and productivity.",
+  },
+  {
+    id: 5,
+    name: "Premium Leather Handbag",
+    category: "Fashion",
+    price: 52000,
+    oldPrice: 65000,
+    image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600",
+    rating: 4.8,
+    reviews: 76,
+    discount: "20% OFF",
+    description: "A stylish handbag designed to complement everyday and occasion wear.",
+  },
+  {
+    id: 6,
+    name: "Skincare Essentials Set",
+    category: "Beauty",
+    price: 28500,
+    oldPrice: 35000,
+    image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=600",
+    rating: 4.7,
+    reviews: 92,
+    discount: "19% OFF",
+    description: "A skincare essentials collection for your everyday beauty routine.",
+  },
+  {
+    id: 7,
+    name: "Adjustable Dumbbell Set",
+    category: "Sports",
+    price: 68000,
+    oldPrice: 75000,
+    image: "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=600",
+    rating: 4.6,
+    reviews: 48,
+    discount: "9% OFF",
+    description: "A versatile dumbbell set for strength training and home workouts.",
+  },
+  {
+    id: 8,
+    name: "Modern Decorative Vase",
+    category: "Home & Living",
+    price: 18500,
+    oldPrice: null,
+    image: "https://images.unsplash.com/photo-1578500494198-246f612d3b3d?w=600",
+    rating: 4.5,
+    reviews: 34,
+    discount: null,
+    description: "A decorative vase that adds a refined accent to your home interior.",
+  },
+  {
+    id: 9,
+    name: "Wireless Gaming Controller",
+    category: "Electronics",
+    price: 32000,
+    oldPrice: 40000,
+    image: "https://images.unsplash.com/photo-1592840496694-26d035b52b48?w=600",
+    rating: 4.8,
+    reviews: 67,
+    discount: "20% OFF",
+    description: "Enjoy a convenient gaming experience with this wireless controller.",
+  },
+  {
+    id: 10,
+    name: "Casual Everyday Backpack",
+    category: "Fashion",
+    price: 27000,
+    oldPrice: null,
+    image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600",
+    rating: 4.6,
+    reviews: 51,
+    discount: null,
+    description: "A practical everyday backpack for carrying your essential belongings.",
+  },
+];

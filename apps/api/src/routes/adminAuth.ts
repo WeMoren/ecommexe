@@ -1,0 +1,93 @@
+
+import { Router } from "express";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import pool from "../config/database.js";
+
+const router = Router();
+
+// POST /api/admin/auth/login
+router.post("/login", async (req, res) => {
+  const email =
+    typeof req.body.email === "string"
+      ? req.body.email.trim().toLowerCase()
+      : "";
+
+  const password =
+    typeof req.body.password === "string"
+      ? req.body.password
+      : "";
+
+  if (!email || !password || email.length > 255 || password.length > 128) {
+    return res.status(400).json({
+      success: false,
+      message: "A valid email and password are required.",
+    });
+  }
+
+  const secret = process.env.JWT_SECRET;
+
+  if (!secret) {
+    return res.status(500).json({
+      success: false,
+      message: "Authentication is not configured.",
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      `SELECT id, full_name, email, password_hash, role
+       FROM admin_users
+       WHERE email = $1 AND is_active = TRUE
+       LIMIT 1`,
+      [email]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email or password.",
+      });
+    }
+
+    const admin = result.rows[0];
+    const passwordMatches = await bcrypt.compare(
+      password,
+      admin.password_hash
+    );
+
+    if (!passwordMatches) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email or password.",
+      });
+    }
+
+    const token = jwt.sign(
+      { adminId: String(admin.id) },
+      secret,
+      { expiresIn: "8h" }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Admin login successful.",
+      token,
+      admin: {
+        id: String(admin.id),
+        fullName: admin.full_name,
+        email: admin.email,
+        role: admin.role,
+      },
+    });
+  } catch (error) {
+    console.error("Admin login failed:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to process admin login.",
+    });
+  }
+});
+
+export default router;

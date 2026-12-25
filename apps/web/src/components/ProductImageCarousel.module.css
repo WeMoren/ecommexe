@@ -1,0 +1,155 @@
+
+.carouselSection {
+  padding: 0 8%;
+  margin: -20px 0 45px;
+}
+
+.carousel {
+  position: relative;
+  min-height: 175px;
+  padding: 17px 75px 17px 20px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.productImage {
+  position: relative;
+  width: 145px;
+  height: 140px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #f8fafc;
+}
+
+.productImage img {
+  object-fit: contain;
+  padding: 8px;
+}
+
+.productInfo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.eyebrow {
+  color: #2563eb;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.category {
+  color: #64748b;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.productInfo h2 {
+  color: #101b35;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.productInfo strong {
+  color: #101b35;
+  font-size: 15px;
+}
+
+.productInfo a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 3px;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.controls {
+  position: absolute;
+  right: 18px;
+  bottom: 17px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.controls button {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 50%;
+  color: #101b35;
+  background: #fff;
+  cursor: pointer;
+}
+
+.controls button:hover {
+  color: #fff;
+  border-color: #2563eb;
+  background: #2563eb;
+}
+
+.controls span {
+  color: #64748b;
+  font-size: 10px;
+}
+
+@media (max-width: 768px) {
+  .carouselSection {
+    padding: 0 6%;
+    margin: -10px 0 35px;
+  }
+
+  .carousel {
+    min-height: 145px;
+    padding: 13px 55px 13px 13px;
+    gap: 15px;
+  }
+
+  .productImage {
+    width: 115px;
+    height: 120px;
+  }
+
+  .productInfo h2 {
+    font-size: 14px;
+  }
+
+  .controls {
+    right: 10px;
+    bottom: 10px;
+    gap: 5px;
+  }
+
+  .controls button {
+    width: 27px;
+    height: 27px;
+  }
+}
+
+@media (max-width: 420px) {
+  .productImage {
+    width: 95px;
+    height: 105px;
+  }
+
+  .productInfo h2 {
+    font-size: 12px;
+  }
+
+  .eyebrow {
+    font-size: 8px;
+  }
+}

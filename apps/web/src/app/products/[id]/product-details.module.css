@@ -1,0 +1,290 @@
+
+.page {
+  min-height: 70vh;
+  padding: 35px 8% 80px;
+  background: #f8fafc;
+}
+
+.container {
+  max-width: 1250px;
+  margin: 0 auto;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.breadcrumb a {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 30px 0;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  color: #2563eb;
+}
+
+.productLayout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 65px;
+  align-items: start;
+  padding: 35px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.imageSection {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 480px;
+  padding: 25px;
+  overflow: hidden;
+  background: #f8fafc;
+  border-radius: 10px;
+}
+
+.imageSection img {
+  width: 100%;
+  max-width: 460px;
+  height: 430px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.discountBadge {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 1;
+  padding: 8px 12px;
+  color: #ffffff;
+  background: #dc2626;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.detailsSection {
+  padding: 15px 0;
+}
+
+.category {
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.detailsSection h1 {
+  margin-top: 15px;
+  color: #101b35;
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1.25;
+  letter-spacing: -1px;
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  color: #f59e0b;
+  font-size: 13px;
+}
+
+.rating strong {
+  color: #101b35;
+}
+
+.rating span {
+  color: #64748b;
+}
+
+.pricing {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 30px;
+}
+
+.pricing strong {
+  color: #101b35;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.pricing del {
+  color: #94a3b8;
+  font-size: 16px;
+}
+
+.description {
+  max-width: 480px;
+  margin-top: 25px;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.availability {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 25px;
+  color: #15803d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.availability span {
+  width: 8px;
+  height: 8px;
+  background: #16a34a;
+  border-radius: 50%;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.addToCart {
+  min-height: 52px;
+  padding: 0 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex: 1;
+  border: none;
+  border-radius: 6px;
+  color: #ffffff;
+  background: #2563eb;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.addToCart:hover {
+  background: #1d4ed8;
+}
+
+.wishlist {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  color: #475569;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.wishlist:hover {
+  color: #dc2626;
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.productInfo {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.productInfo p {
+  margin: 9px 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.productInfo strong {
+  color: #101b35;
+}
+
+@media (max-width: 900px) {
+  .productLayout {
+    gap: 35px;
+    padding: 25px;
+  }
+
+  .imageSection {
+    min-height: 380px;
+  }
+
+  .imageSection img {
+    height: 340px;
+  }
+}
+
+@media (max-width: 650px) {
+  .page {
+    padding: 25px 5% 55px;
+  }
+
+  .productLayout {
+    grid-template-columns: 1fr;
+    gap: 25px;
+    padding: 16px;
+  }
+
+  .imageSection {
+    min-height: 300px;
+  }
+
+  .imageSection img {
+    height: 280px;
+  }
+
+  .detailsSection {
+    padding: 5px 0 10px;
+  }
+
+  .detailsSection h1 {
+    font-size: 27px;
+  }
+
+  .pricing strong {
+    font-size: 26px;
+  }
+}
+
+@media (max-width: 380px) {
+  .actions {
+    flex-direction: column;
+  }
+
+  .wishlist {
+    width: 100%;
+  }
+}

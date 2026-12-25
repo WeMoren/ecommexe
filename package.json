@@ -27,5 +27,8 @@
   },
   "devDependencies": {
     "concurrently": "^10.1.0"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
   }
 }

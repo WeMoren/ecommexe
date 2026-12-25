@@ -1,0 +1,4 @@
+-- Track whether an order successfully reserved inventory.
+
+ALTER TABLE orders
+    ADD COLUMN IF NOT EXISTS inventory_reserved BOOLEAN NOT NULL DEFAULT FALSE;
