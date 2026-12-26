@@ -1,10 +1,34 @@
 
 :root {
-  --background: #F8FAFC;
-  --foreground: #101B35;
-  --primary: #2563EB;
-  --border: #E2E8F0;
-  --muted: #64748B;
+  /* Brand colours */
+  --background: #171923;
+  --foreground: #F1F2F6;
+  --primary: #8B9CF7;
+  --primary-hover: #A5B0FF;
+
+  /* Surface colours */
+  --surface: #222631;
+  --surface-elevated: #2B2E3B;
+  --surface-muted: #292D39;
+
+  /* Borders and text */
+  --border: #343A48;
+  --border-strong: #414657;
+  --muted: #A1A6B4;
+  --muted-foreground: #777E90;
+
+  /* Semantic colours */
+  --success: #86EFAC;
+  --success-bg: #173B2C;
+  --warning: #FCD34D;
+  --warning-bg: #45351C;
+  --danger: #FDA4AF;
+  --danger-bg: #45252E;
+
+  /* Effects */
+  --shadow: 0 12px 35px rgb(0 0 0 / 20%);
+  --radius: 10px;
+  --radius-lg: 14px;
 }
 
 * {
@@ -16,6 +40,7 @@
 html {
   min-height: 100%;
   scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 html,
@@ -39,6 +64,28 @@ a {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+input,
+select,
+textarea {
+  color: var(--foreground);
+}
+
+::selection {
+  color: #171923;
+  background: var(--primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
 }

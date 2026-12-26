@@ -668,3 +668,303 @@
     font-size: 10px;
   }
 }
+
+
+
+/* ========================================
+   ECOMMEXE PRODUCT CATALOG — CHARCOAL & LAVENDER
+======================================== */
+
+.page {
+  color: #f1f2f6;
+  background: #171923;
+}
+
+/* Header and navigation */
+.header {
+  background: #222631;
+  border-color: #343a48;
+}
+
+.search {
+  background: #171923;
+  border-color: #414657;
+}
+
+.search input {
+  color: #f1f2f6;
+}
+
+.search input:focus {
+  background: #2b2e3b;
+}
+
+.search button {
+  color: #171923;
+  background: #8b9cf7;
+}
+
+.search button:hover {
+  background: #a5b0ff;
+}
+
+.headerAction {
+  color: #cbd0dc;
+}
+
+.headerAction:hover {
+  color: #a5b0ff;
+}
+
+.cartCount {
+  color: #171923;
+  background: #8b9cf7;
+}
+
+.categoryNav {
+  border-color: #343a48;
+}
+
+.categoryNav a {
+  color: #a1a6b4;
+}
+
+.categoryNav a:hover,
+.categoryNav .activeCategory {
+  color: #a5b0ff;
+}
+
+.activeCategory {
+  border-color: #8b9cf7;
+}
+
+/* Product listing heading */
+.breadcrumb {
+  color: #777e90;
+}
+
+.breadcrumb a {
+  color: #a1a6b4;
+}
+
+.breadcrumb a:hover {
+  color: #a5b0ff;
+}
+
+.eyebrow {
+  color: #a5b0ff;
+}
+
+.pageHeading h1 {
+  color: #f1f2f6;
+}
+
+.pageHeading p {
+  color: #a1a6b4;
+}
+
+.productCount {
+  color: #a5b0ff;
+  background: #343750;
+}
+
+/* Filters sidebar */
+.sidebar {
+  background: #222631;
+  border-color: #343a48;
+}
+
+.filterHeading {
+  color: #f1f2f6;
+  border-color: #343a48;
+}
+
+.filterGroup {
+  border-color: #343a48;
+}
+
+.filterGroup h3 {
+  color: #f1f2f6;
+}
+
+.filterGroup a,
+.filterGroup p {
+  color: #a1a6b4;
+}
+
+.filterGroup a:hover,
+.filterGroup .selectedFilter {
+  color: #a5b0ff;
+}
+
+/* Catalog toolbar */
+.catalogToolbar p {
+  color: #a1a6b4;
+}
+
+.catalogToolbar strong {
+  color: #f1f2f6;
+}
+
+.catalogToolbar select {
+  color: #f1f2f6;
+  background: #222631;
+  border-color: #414657;
+}
+
+.catalogToolbar select:focus {
+  border-color: #8b9cf7;
+}
+
+/* Product cards */
+.productCard {
+  background: #222631;
+  border-color: #343a48;
+}
+
+.productCard:hover {
+  border-color: #8b9cf7;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 22%);
+}
+
+.productImage {
+  background: #292d39;
+}
+
+.discountBadge {
+  color: #171923;
+  background: #8b9cf7;
+}
+
+.wishlistButton {
+  color: #cbd0dc;
+  background: #222631;
+  border: 1px solid #414657;
+}
+
+.wishlistButton:hover {
+  color: #a5b0ff;
+  background: #343750;
+}
+
+.productCategory {
+  color: #a1a6b4;
+}
+
+.productDetails h3 {
+  color: #f1f2f6;
+}
+
+.reviewCount {
+  color: #777e90;
+}
+
+.productPricing strong {
+  color: #f1f2f6;
+}
+
+.productPricing del {
+  color: #777e90;
+}
+
+/* Catalog search */
+.catalogSearch {
+  color: #a1a6b4;
+  background: #222631;
+  border-color: #414657;
+}
+
+.catalogSearch:focus-within {
+  border-color: #8b9cf7;
+}
+
+.catalogSearch input {
+  color: #f1f2f6;
+}
+
+.catalogSearch input::placeholder {
+  color: #777e90;
+}
+
+.catalogSearch button {
+  color: #171923;
+  background: #8b9cf7;
+}
+
+.catalogSearch button:hover {
+  background: #a5b0ff;
+}
+
+/* Empty search results */
+.emptyState {
+  background: #222631;
+  border-color: #343a48;
+}
+
+.emptyState h2 {
+  color: #f1f2f6;
+}
+
+.emptyState p {
+  color: #a1a6b4;
+}
+
+.emptyState a {
+  color: #a5b0ff;
+}
+
+/* Pagination */
+.pagination a {
+  color: #cbd0dc;
+  background: #222631;
+  border-color: #414657;
+}
+
+.pagination a:hover {
+  color: #a5b0ff;
+  border-color: #8b9cf7;
+}
+
+.pagination > span {
+  color: #a1a6b4;
+}
+
+.pagination > span strong {
+  color: #f1f2f6;
+}
+
+/* Back navigation */
+.backHome {
+  color: #a5b0ff;
+}
+
+.backHome:hover {
+  color: #8b9cf7;
+}
+
+/* Footer */
+.footer {
+  background: #222631;
+  border-color: #343a48;
+}
+
+.footer p,
+.footer a {
+  color: #a1a6b4;
+}
+
+.footer a:hover {
+  color: #a5b0ff;
+}
+
+/* Keyboard focus */
+.search input:focus-visible,
+.search button:focus-visible,
+.catalogSearch input:focus-visible,
+.catalogSearch button:focus-visible,
+.catalogToolbar select:focus-visible,
+.wishlistButton:focus-visible,
+.pagination a:focus-visible {
+  outline: 2px solid #a5b0ff;
+  outline-offset: 3px;
+}

@@ -153,3 +153,61 @@
     font-size: 8px;
   }
 }
+
+/* ========================================
+   ECOMMEXE PRODUCT CAROUSEL — CHARCOAL & LAVENDER
+======================================== */
+
+.carousel {
+  background: #222631;
+  border-color: #343a48;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+.productImage {
+  background: #292d39;
+}
+
+.eyebrow {
+  color: #a5b0ff;
+}
+
+.category {
+  color: #a1a6b4;
+}
+
+.productInfo h2,
+.productInfo strong {
+  color: #f1f2f6;
+}
+
+.productInfo a {
+  color: #a5b0ff;
+}
+
+.productInfo a:hover {
+  color: #8b9cf7;
+}
+
+.controls button {
+  color: #f1f2f6;
+  background: #292d39;
+  border-color: #414657;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.controls button:hover {
+  color: #171923;
+  background: #a5b0ff;
+  border-color: #a5b0ff;
+}
+
+.controls span {
+  color: #a1a6b4;
+}
+
+.controls button:focus-visible,
+.productInfo a:focus-visible {
+  outline: 2px solid #a5b0ff;
+  outline-offset: 3px;
+}

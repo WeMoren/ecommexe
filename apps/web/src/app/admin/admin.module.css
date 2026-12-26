@@ -784,3 +784,225 @@
     font-size: 10px;
   }
 }
+
+
+
+/* ========================================
+   ECOMMEXE ADMIN — DEEP CHARCOAL THEME
+======================================== */
+
+.dashboard {
+  --navy: #f1f2f6;
+  --blue: #8b9cf7;
+  --muted: #a1a6b4;
+  --line: #343a48;
+
+  color: #f1f2f6;
+  background: #171923;
+}
+
+.sidebar {
+  background: #1c1e29;
+  border-right: 1px solid #343a48;
+}
+
+.brand > span:last-of-type > span {
+  color: #a5b4fc;
+}
+
+.brandIcon {
+  background: #6366a8;
+}
+
+.navItem:hover,
+.logoutButton:hover {
+  background: #2b2e3b;
+}
+
+.navActive,
+.navActive:hover {
+  color: #fff;
+  background: #555d9b;
+}
+
+.sidebarBottom {
+  border-color: #343a48;
+}
+
+.avatar,
+.topAvatar {
+  background: #454968;
+  color: #fff;
+}
+
+.topbar {
+  background: #222631;
+  border-color: #343a48;
+}
+
+.breadcrumb strong,
+.menuButton {
+  color: #f1f2f6;
+}
+
+.secureLabel {
+  color: #a1a6b4;
+}
+
+.content {
+  box-sizing: border-box;
+}
+
+.eyebrow {
+  color: #a5b4fc;
+}
+
+.pageHeading h1 {
+  color: #f1f2f6;
+}
+
+.pageSubtitle {
+  color: #a1a6b4;
+}
+
+.refreshButton,
+.cardHeading button {
+  color: #d6d9e3;
+  background: #2b2e3b;
+  border-color: #414657;
+}
+
+.refreshButton:hover,
+.cardHeading button:hover {
+  color: #c7d2fe;
+  border-color: #8b9cf7;
+}
+
+.statCard,
+.dataCard,
+.loadingState,
+.errorState,
+.comingSoon {
+  background: #222631;
+  border-color: #343a48;
+  box-shadow: none;
+}
+
+.statIcon,
+.comingSoonIcon {
+  color: #a5b4fc;
+  background: #343750;
+}
+
+.statCard > p,
+.statCard > span,
+.pageSubtitle {
+  color: #a1a6b4;
+}
+
+.statValue {
+  color: #f1f2f6;
+}
+
+.cardHeading {
+  border-color: #343a48;
+}
+
+.cardHeading h2 {
+  color: #f1f2f6;
+}
+
+.cardHeading p {
+  color: #a1a6b4;
+}
+
+.cardHeading button {
+  color: #a5b4fc;
+}
+
+.tableWrap th {
+  color: #a1a6b4;
+  background: #292d39;
+}
+
+.tableWrap td {
+  color: #cbd0dc;
+  border-color: #343a48;
+}
+
+.customerName,
+.amount {
+  color: #f1f2f6 !important;
+}
+
+.customerEmail,
+.date {
+  color: #a1a6b4 !important;
+}
+
+.status {
+  color: #cbd0dc;
+  background: #343a48;
+}
+
+.paid,
+.completed,
+.delivered {
+  color: #86efac;
+  background: #173b2c;
+}
+
+.pending,
+.processing {
+  color: #fcd34d;
+  background: #45351c;
+}
+
+.cancelled,
+.failed {
+  color: #fda4af;
+  background: #45252e;
+}
+
+.stockItem {
+  border-color: #343a48;
+}
+
+.productIcon {
+  color: #a1a6b4;
+  background: #343a48;
+}
+
+.stockInfo strong {
+  color: #f1f2f6;
+}
+
+.stockInfo span,
+.stockCount span {
+  color: #a1a6b4;
+}
+
+.emptyState {
+  color: #a1a6b4;
+}
+
+.loadingState p,
+.errorState p,
+.comingSoon p {
+  color: #a1a6b4;
+}
+
+.errorState h2,
+.comingSoon h2 {
+  color: #f1f2f6;
+}
+
+.errorState button,
+.comingSoon button {
+  background: #6366a8;
+}
+
+.spinner {
+  border-color: #343750;
+  border-top-color: #a5b4fc;
+}

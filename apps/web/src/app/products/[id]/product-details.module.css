@@ -288,3 +288,134 @@
     width: 100%;
   }
 }
+
+
+
+/* ========================================
+   ECOMMEXE PRODUCT DETAILS — CHARCOAL & LAVENDER
+======================================== */
+
+.page {
+  background: #171923;
+}
+
+.breadcrumb {
+  color: #777e90;
+}
+
+.breadcrumb a {
+  color: #a5b0ff;
+}
+
+.breadcrumb a:hover {
+  color: #8b9cf7;
+}
+
+.backLink {
+  color: #a1a6b4;
+}
+
+.backLink:hover {
+  color: #a5b0ff;
+}
+
+/* Product layout */
+.productLayout {
+  background: #222631;
+  border-color: #343a48;
+}
+
+/* Product image */
+.imageSection {
+  background: #292d39;
+}
+
+.imageSection img {
+  mix-blend-mode: normal;
+}
+
+.discountBadge {
+  color: #171923;
+  background: #fda4af;
+}
+
+/* Product information */
+.category {
+  color: #a5b0ff;
+}
+
+.detailsSection h1 {
+  color: #f1f2f6;
+}
+
+.rating strong {
+  color: #f1f2f6;
+}
+
+.rating span {
+  color: #a1a6b4;
+}
+
+.pricing strong {
+  color: #f1f2f6;
+}
+
+.pricing del {
+  color: #777e90;
+}
+
+.description {
+  color: #a1a6b4;
+}
+
+/* Availability */
+.availability {
+  color: #86efac;
+}
+
+.availability span {
+  background: #86efac;
+}
+
+/* Product actions */
+.addToCart {
+  color: #171923;
+  background: #8b9cf7;
+}
+
+.addToCart:hover {
+  background: #a5b0ff;
+}
+
+.wishlist {
+  color: #cbd0dc;
+  background: #2b2e3b;
+  border-color: #414657;
+}
+
+.wishlist:hover {
+  color: #fda4af;
+  background: #45252e;
+  border-color: #fda4af;
+}
+
+/* Additional product information */
+.productInfo {
+  border-color: #343a48;
+}
+
+.productInfo p {
+  color: #a1a6b4;
+}
+
+.productInfo strong {
+  color: #f1f2f6;
+}
+
+/* Keyboard focus */
+.addToCart:focus-visible,
+.wishlist:focus-visible,
+.backLink:focus-visible {
+  outline: 2px solid #a5b0ff;
+  outline-offset: 3px;
+}

@@ -358,3 +358,171 @@
     font-size: 12px;
   }
 }
+
+
+
+/* ========================================
+   ECOMMEXE CART — CHARCOAL & LAVENDER
+======================================== */
+
+.page {
+  background: #171923;
+}
+
+/* Page heading */
+.heading > span {
+  color: #a5b0ff;
+}
+
+.heading h1 {
+  color: #f1f2f6;
+}
+
+.heading p {
+  color: #a1a6b4;
+}
+
+/* Empty cart */
+.emptyCart {
+  color: #777e90;
+  background: #222631;
+  border-color: #343a48;
+}
+
+.emptyCart h2 {
+  color: #f1f2f6;
+}
+
+.emptyCart p {
+  color: #a1a6b4;
+}
+
+.shopButton,
+.checkoutButton {
+  color: #171923;
+  background: #8b9cf7;
+}
+
+.shopButton:hover,
+.checkoutButton:hover {
+  background: #a5b0ff;
+}
+
+/* Cart panels */
+.cartItems,
+.summary {
+  background: #222631;
+  border-color: #343a48;
+}
+
+.itemsHeading {
+  border-color: #343a48;
+}
+
+.itemsHeading h2,
+.summary h2 {
+  color: #f1f2f6;
+}
+
+.itemsHeading span {
+  color: #a1a6b4;
+}
+
+/* Cart products */
+.cartItem {
+  border-color: #343a48;
+}
+
+.productImage {
+  background: #292d39;
+}
+
+.itemDetails > span {
+  color: #a5b0ff;
+}
+
+.itemDetails h3 {
+  color: #f1f2f6;
+}
+
+.itemDetails > strong {
+  color: #f1f2f6;
+}
+
+/* Quantity controls */
+.quantityControl {
+  background: #292d39;
+  border-color: #414657;
+}
+
+.quantityControl button {
+  color: #cbd0dc;
+}
+
+.quantityControl button:hover:not(:disabled) {
+  color: #a5b0ff;
+  background: #343750;
+}
+
+.quantityControl span {
+  color: #f1f2f6;
+}
+
+/* Remove product */
+.itemRight > strong {
+  color: #f1f2f6;
+}
+
+.removeButton {
+  color: #fda4af;
+}
+
+.removeButton:hover {
+  color: #fecdd3;
+}
+
+/* Continue shopping */
+.continueShopping {
+  color: #a5b0ff;
+}
+
+.continueShopping:hover {
+  color: #8b9cf7;
+}
+
+/* Order summary */
+.summary h2 {
+  border-color: #343a48;
+}
+
+.summaryRow,
+.totalRow {
+  color: #a1a6b4;
+}
+
+.summaryRow strong {
+  color: #f1f2f6;
+}
+
+.totalRow {
+  color: #f1f2f6;
+  border-color: #343a48;
+}
+
+.totalRow strong {
+  color: #f1f2f6;
+}
+
+.summaryNote {
+  color: #777e90;
+}
+
+/* Keyboard focus */
+.shopButton:focus-visible,
+.checkoutButton:focus-visible,
+.continueShopping:focus-visible,
+.removeButton:focus-visible,
+.quantityControl button:focus-visible {
+  outline: 2px solid #a5b0ff;
+  outline-offset: 3px;
+}

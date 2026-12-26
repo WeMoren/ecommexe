@@ -322,3 +322,180 @@
     grid-column: auto;
   }
 }
+
+
+/* ========================================
+   ECOMMEXE CHECKOUT — CHARCOAL & LAVENDER
+======================================== */
+
+.page {
+  color: #f1f2f6;
+  background: #171923;
+}
+
+/* Heading and navigation */
+.backLink {
+  color: #a1a6b4;
+}
+
+.backLink:hover {
+  color: #a5b0ff;
+}
+
+.heading h1 {
+  color: #f1f2f6;
+}
+
+.heading p {
+  color: #a1a6b4;
+}
+
+/* Checkout panels */
+.formCard,
+.summaryCard {
+  background: #222631;
+  border-color: #343a48;
+}
+
+.formCard h2,
+.summaryCard h2 {
+  color: #f1f2f6;
+}
+
+/* Form labels and fields */
+.formGrid label {
+  color: #cbd0dc;
+}
+
+.formGrid input,
+.formGrid textarea {
+  color: #f1f2f6;
+  background: #171923;
+  border-color: #414657;
+}
+
+.formGrid input:focus,
+.formGrid textarea:focus {
+  border-color: #8b9cf7;
+  box-shadow: 0 0 0 3px rgb(139 156 247 / 12%);
+}
+
+.formGrid input::placeholder,
+.formGrid textarea::placeholder {
+  color: #777e90;
+}
+
+.formGrid input:disabled,
+.formGrid textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Payment selection */
+.paymentOption {
+  background: #292d39;
+  border-color: #8b9cf7;
+}
+
+.paymentOption input {
+  accent-color: #8b9cf7;
+}
+
+.paymentOption strong {
+  color: #f1f2f6;
+}
+
+.paymentOption small {
+  color: #a1a6b4;
+}
+
+/* Order summary */
+.summaryItems {
+  border-color: #343a48;
+}
+
+.summaryItem {
+  color: #f1f2f6;
+}
+
+.summaryItem div strong {
+  color: #f1f2f6;
+}
+
+.summaryItem div span {
+  color: #a1a6b4;
+}
+
+.summaryLine {
+  color: #f1f2f6;
+}
+
+.summaryLine span {
+  color: #a1a6b4;
+}
+
+.totalLine {
+  color: #f1f2f6;
+  border-color: #343a48;
+}
+
+.totalLine strong {
+  color: #a5b0ff;
+}
+
+/* Demo payment notice */
+.demoNotice {
+  color: #fcd34d;
+  background: #45351c;
+}
+
+/* Main action */
+.primaryButton {
+  color: #171923;
+  background: #8b9cf7;
+}
+
+.primaryButton:hover {
+  background: #a5b0ff;
+}
+
+.primaryButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Confirmation and empty cart */
+.confirmation,
+.emptyCart {
+  color: #f1f2f6;
+  background: #222631;
+  border-color: #343a48;
+}
+
+.confirmation > svg {
+  color: #86efac;
+}
+
+.emptyCart > svg {
+  color: #a1a6b4;
+}
+
+.confirmation h1,
+.emptyCart h1 {
+  color: #f1f2f6;
+}
+
+.confirmation p,
+.emptyCart p {
+  color: #a1a6b4;
+}
+
+/* Keyboard focus */
+.backLink:focus-visible,
+.primaryButton:focus-visible,
+.paymentOption input:focus-visible,
+.formGrid input:focus-visible,
+.formGrid textarea:focus-visible {
+  outline: 2px solid #a5b0ff;
+  outline-offset: 3px;
+}

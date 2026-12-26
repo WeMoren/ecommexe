@@ -206,3 +206,133 @@
     font-size: 26px;
   }
 }
+
+
+
+/* ========================================
+   ECOMMEXE ADMIN LOGIN — CHARCOAL & LAVENDER
+======================================== */
+
+.page {
+  background:
+    radial-gradient(
+      circle at 15% 15%,
+      rgb(139 156 247 / 13%),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 85% 85%,
+      rgb(139 156 247 / 9%),
+      transparent 30%
+    ),
+    #171923;
+}
+
+/* Login panel */
+.panel {
+  background: #222631;
+  border-color: #343a48;
+  box-shadow: 0 24px 70px rgb(0 0 0 / 30%);
+}
+
+/* Brand */
+.brand {
+  color: #f1f2f6;
+}
+
+.brandIcon {
+  color: #171923;
+  background: #8b9cf7;
+}
+
+.brandAccent {
+  color: #a5b0ff;
+}
+
+/* Heading */
+.iconCircle {
+  color: #a5b0ff;
+  background: #343750;
+}
+
+.eyebrow {
+  color: #a5b0ff;
+}
+
+.heading h1 {
+  color: #f1f2f6;
+}
+
+.subtitle {
+  color: #a1a6b4;
+}
+
+/* Login form */
+.form label {
+  color: #cbd0dc;
+}
+
+.inputWrap {
+  color: #a1a6b4;
+  background: #171923;
+  border-color: #414657;
+}
+
+.inputWrap:focus-within {
+  border-color: #8b9cf7;
+  box-shadow: 0 0 0 3px rgb(139 156 247 / 12%);
+}
+
+.inputWrap input {
+  color: #f1f2f6;
+}
+
+.inputWrap input::placeholder {
+  color: #777e90;
+}
+
+.passwordToggle {
+  color: #a1a6b4;
+}
+
+.passwordToggle:hover {
+  color: #a5b0ff;
+}
+
+/* Authentication errors */
+.error {
+  color: #fda4af;
+  background: #45252e;
+  border-color: #713843;
+}
+
+/* Submit button */
+.submit {
+  color: #171923;
+  background: #8b9cf7;
+}
+
+.submit:hover:not(:disabled) {
+  background: #a5b0ff;
+}
+
+/* Security message and footer */
+.security {
+  color: #a1a6b4;
+}
+
+.security svg {
+  color: #86efac;
+}
+
+.footer {
+  color: #777e90;
+}
+
+/* Keyboard focus */
+.submit:focus-visible,
+.passwordToggle:focus-visible,
+.inputWrap input:focus-visible {
+  outline: 2px solid #a5b0ff;
+  outline-offset: 3px;
+}
