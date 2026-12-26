@@ -5,7 +5,10 @@ import pool from "../config/database.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 
 const router = Router();
-
+router.use((_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  next();
+});
 const COOKIE_NAME = "ecommexe_admin_session";
 const SESSION_DURATION = 8 * 60 * 60 * 1000;
 
