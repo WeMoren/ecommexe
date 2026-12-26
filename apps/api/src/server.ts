@@ -1,4 +1,3 @@
-
 import "dotenv/config";
 
 import cors from "cors";
@@ -6,6 +5,8 @@ import express from "express";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import pool from "./config/database.js";
+import adminAuthRouter from "./routes/adminAuth.js";
+import adminRouter from "./routes/admin.js";
 import ordersRouter from "./routes/orders.js";
 import paymentsRouter from "./routes/payments.js";
 import webhookRouter from "./routes/webhook.js";
@@ -24,6 +25,17 @@ const generalLimiter = rateLimit({
   message: {
     success: false,
     message: "Too many requests. Please try again later.",
+  },
+});
+
+const adminAuthLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many login attempts. Please try again later.",
   },
 });
 
@@ -50,7 +62,7 @@ const verificationLimiter = rateLimit({
 });
 
 app.use(helmet());
-app.use(cors({ origin: WEB_ORIGIN }));
+app.use(cors({ origin: WEB_ORIGIN, credentials: true }));
 
 // Paystack webhook must receive the raw request body.
 // This must come before express.json() and general API rate limiting.
@@ -63,6 +75,10 @@ app.use(
 app.use(express.json({ limit: "100kb" }));
 
 app.use("/api", generalLimiter);
+
+app.use("/api/admin/auth/login", adminAuthLimiter);
+app.use("/api/admin/auth", adminAuthRouter);
+app.use("/api/admin", adminRouter);
 app.use("/api/products", productsRouter);
 
 app.use("/api/orders", orderLimiter, ordersRouter);
@@ -85,6 +101,7 @@ async function startServer() {
       FROM information_schema.tables
       WHERE table_schema = 'public'
       AND table_name IN (
+        'admin_users',
         'categories',
         'customers',
         'inventory_movements',
@@ -94,15 +111,16 @@ async function startServer() {
         'products'
       )
       ORDER BY table_name;
-      `);
+    `);
 
-      if (result.rows.length !== 7) {
-        throw new Error(
-          `Expected 7 database tables, found ${result.rows.length}.`
-        );
-      }
+    if (result.rows.length !== 8) {
+      throw new Error(
+        `Expected 8 database tables, found ${result.rows.length}.`
+      );
+    }
+
     console.log("PostgreSQL database connected successfully.");
-    console.log("All 7 EcommExe database tables verified.");
+    console.log("All 8 EcommExe database tables verified.");
 
     app.listen(PORT, () => {
       console.log(`EcommExe API running at http://localhost:${PORT}`);

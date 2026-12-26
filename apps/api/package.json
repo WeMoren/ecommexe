@@ -10,7 +10,8 @@
     "seed:products": "tsx src/scripts/seedProducts.ts",
     "db:status": "tsx src/scripts/migrate.ts status",
     "db:baseline": "tsx src/scripts/migrate.ts baseline",
-    "db:migrate": "tsx src/scripts/migrate.ts migrate"
+    "db:migrate": "tsx src/scripts/migrate.ts migrate",
+    "create:owner": "tsx src/scripts/createOwner.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

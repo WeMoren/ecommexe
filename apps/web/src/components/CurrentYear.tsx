@@ -1,8 +1,3 @@
-async function getCurrentYear() {
-  "use cache";
-  return new Date().getFullYear();
-}
-
-export default async function CurrentYear() {
-  return <>{await getCurrentYear()}</>;
+export default function CurrentYear() {
+  return <>2026</>;
 }

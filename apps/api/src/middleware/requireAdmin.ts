@@ -1,4 +1,3 @@
-
 import type { RequestHandler } from "express";
 import jwt from "jsonwebtoken";
 import pool from "../config/database.js";
@@ -20,9 +19,18 @@ declare global {
 
 export const requireAdmin: RequestHandler = async (req, res, next) => {
   const authorization = req.headers.authorization;
-  const match = authorization?.match(/^Bearer\s+(.+)$/i);
+  const bearerToken = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
 
-  if (!match) {
+  const cookieHeader = req.headers.cookie || "";
+  const cookieToken = cookieHeader
+    .split(";")
+    .map((cookie) => cookie.trim())
+    .find((cookie) => cookie.startsWith("ecommexe_admin_session="))
+    ?.slice("ecommexe_admin_session=".length);
+
+  const token = cookieToken ? decodeURIComponent(cookieToken) : bearerToken;
+
+  if (!token) {
     res.status(401).json({
       success: false,
       message: "Admin authentication required.",
@@ -41,7 +49,7 @@ export const requireAdmin: RequestHandler = async (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(match[1], secret);
+    const decoded = jwt.verify(token, secret);
 
     if (
       typeof decoded === "string" ||
@@ -78,8 +86,7 @@ export const requireAdmin: RequestHandler = async (req, res, next) => {
 
     next();
   } catch (error) {
-    if (error instanceof jwt.JsonWebTokenError ||
-        error instanceof jwt.TokenExpiredError) {
+    if (error instanceof jwt.JsonWebTokenError) {
       res.status(401).json({
         success: false,
         message: "Invalid or expired authentication token.",
