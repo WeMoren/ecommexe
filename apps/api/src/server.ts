@@ -11,6 +11,8 @@ import ordersRouter from "./routes/orders.js";
 import paymentsRouter from "./routes/payments.js";
 import webhookRouter from "./routes/webhook.js";
 import productsRouter from "./routes/products.js";
+import adminProductsRouter from "./routes/adminProducts.js";
+import categoriesRouter from "./routes/categories.js";
 
 const app = express();
 
@@ -79,6 +81,8 @@ app.use("/api", generalLimiter);
 app.use("/api/admin/auth/login", adminAuthLimiter);
 app.use("/api/admin/auth", adminAuthRouter);
 app.use("/api/admin", adminRouter);
+app.use("/api/admin", adminProductsRouter);
+app.use("/api/categories", categoriesRouter);
 app.use("/api/products", productsRouter);
 
 app.use("/api/orders", orderLimiter, ordersRouter);
@@ -105,6 +109,7 @@ async function startServer() {
         'categories',
         'customers',
         'inventory_movements',
+        'inventory_reservations',
         'order_items',
         'orders',
         'payments',
@@ -113,14 +118,14 @@ async function startServer() {
       ORDER BY table_name;
     `);
 
-    if (result.rows.length !== 8) {
+    if (result.rows.length !== 9) {
       throw new Error(
-        `Expected 8 database tables, found ${result.rows.length}.`
+        `Expected 9 database tables, found ${result.rows.length}.`
       );
     }
 
     console.log("PostgreSQL database connected successfully.");
-    console.log("All 8 EcommExe database tables verified.");
+    console.log("All 9 EcommExe database tables verified.");
 
     app.listen(PORT, () => {
       console.log(`EcommExe API running at http://localhost:${PORT}`);

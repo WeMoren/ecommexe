@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   LayoutDashboard, Package, Tags, Boxes, ShoppingCart,
@@ -82,7 +82,7 @@ export default function AdminDashboardPage() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  async function loadDashboard() {
+  const loadDashboard = useCallback(async () => {
     setLoading(true);
     setError("");
 
@@ -131,11 +131,15 @@ export default function AdminDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [router]);
 
   useEffect(() => {
+  const timeoutId = window.setTimeout(() => {
     void loadDashboard();
-  }, []);
+  }, 0);
+
+  return () => window.clearTimeout(timeoutId);
+}, [loadDashboard]);
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -181,8 +185,14 @@ export default function AdminDashboardPage() {
                 key={item.label}
                 className={`${styles.navItem} ${activeSection === item.label ? styles.navActive : ""}`}
                 onClick={() => {
-                  setActiveSection(item.label);
                   setSidebarOpen(false);
+
+                  if (item.label === "Products") {
+                    router.push("/admin/products");
+                    return;
+                  }
+
+                  setActiveSection(item.label);
                 }}
               >
                 <Icon size={19} />
