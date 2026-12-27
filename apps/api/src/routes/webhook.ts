@@ -284,11 +284,14 @@ router.post("/", async (req: Request, res: Response) => {
     );
 
     await client.query(
-      `UPDATE orders
-      SET status = 'paid',
-          paid_payment_id = $2,
-          updated_at = NOW()
-      WHERE id = $1`,
+     `UPDATE orders
+        SET status = CASE
+              WHEN status = 'pending' THEN 'paid'
+              ELSE status
+            END,
+            paid_payment_id = COALESCE(paid_payment_id, $2),
+            updated_at = NOW()
+        WHERE id = $1`,
       [payment.order_id, payment.id]
     );
 

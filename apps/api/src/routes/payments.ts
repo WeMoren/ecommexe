@@ -231,10 +231,13 @@ router.get("/verify", async (req, res) => {
 
         await client.query(
           `UPDATE orders
-          SET status = 'paid',
-              paid_payment_id = $2,
-              updated_at = NOW()
-          WHERE id = $1`,
+            SET status = CASE
+                  WHEN status = 'pending' THEN 'paid'
+                  ELSE status
+                END,
+                paid_payment_id = COALESCE(paid_payment_id, $2),
+                updated_at = NOW()
+            WHERE id = $1`,
           [currentPayment.order_id, currentPayment.id]
         );
 

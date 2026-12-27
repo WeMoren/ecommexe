@@ -420,3 +420,110 @@
     padding: 16px;
   }
 }
+
+.statusControls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #263653;
+}
+
+.statusControls label {
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.statusControls textarea {
+  width: 100%;
+  min-height: 75px;
+  padding: 10px 12px;
+  color: #f1f5f9;
+  background: #0b1120;
+  border: 1px solid #2b3b56;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+
+.statusControls textarea:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
+
+.statusControls button {
+  align-self: flex-start;
+}
+
+.statusTimeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.timelineEntry {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 22px;
+}
+
+.timelineEntry:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 0;
+  left: 5px;
+  width: 1px;
+  background: #2b3b56;
+}
+
+.timelineMarker {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 11px;
+  width: 11px;
+  height: 11px;
+  margin-top: 4px;
+  background: #2563eb;
+  border: 2px solid #60a5fa;
+  border-radius: 50%;
+}
+
+.timelineContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.timelineHeading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.timelineHeading strong {
+  color: #f1f5f9;
+  font-size: 13px;
+}
+
+.timelineHeading span,
+.timelineContent p {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.timelineContent p {
+  margin: 7px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.timelineNote {
+  padding: 9px 11px;
+  background: #172338;
+  border-radius: 7px;
+  color: #cbd5e1 !important;
+}

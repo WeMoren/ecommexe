@@ -545,9 +545,12 @@ for (const item of items) {
         );
 
         await client.query(
-            `UPDATE orders
-            SET status = 'paid',
-                paid_payment_id = $2,
+           `UPDATE orders
+            SET status = CASE
+                  WHEN status = 'pending' THEN 'paid'
+                  ELSE status
+                END,
+                paid_payment_id = COALESCE(paid_payment_id, $2),
                 updated_at = NOW()
             WHERE id = $1`,
             [

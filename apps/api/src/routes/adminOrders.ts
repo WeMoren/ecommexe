@@ -1,14 +1,38 @@
 import { Router } from "express";
 import pool from "../config/database.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
+import {
+  updateOrderStatus,
+  type NextFulfilmentStatus,
+} from "../services/orderProcessing.js";
+
 
 const router = Router();
 
-const ORDER_STATUSES = ["pending", "paid"] as const;
+const ORDER_STATUSES = [
+  "pending",
+  "paid",
+  "processing",
+  "shipped",
+  "delivered",
+] as const;
 const PAYMENT_STATUSES = ["pending", "success", "failed"] as const;
 
 function isPositiveInteger(value: number): boolean {
   return Number.isSafeInteger(value) && value > 0;
+}
+
+function isValidOrderId(value: string): boolean {
+  if (!/^[1-9]\d*$/.test(value)) {
+    return false;
+  }
+
+  const maxBigInt = "9223372036854775807";
+
+  return (
+    value.length < maxBigInt.length ||
+    (value.length === maxBigInt.length && value <= maxBigInt)
+  );
 }
 
 // List orders with search, filters and pagination.
@@ -161,9 +185,9 @@ router.get("/", requireAdmin, async (req, res) => {
 
 // Get a single order with its items, payment attempts and reservations.
 router.get("/:id", requireAdmin, async (req, res) => {
-  const id = Number(req.params.id);
+  const id = String(req.params.id);
 
-  if (!isPositiveInteger(id)) {
+  if (!isValidOrderId(id)) {
     res.status(400).json({
       success: false,
       message: "Invalid order ID.",
@@ -203,7 +227,12 @@ router.get("/:id", requireAdmin, async (req, res) => {
       return;
     }
 
-    const [itemsResult, paymentsResult, reservationsResult] =
+    const [
+          itemsResult,
+          paymentsResult,
+          reservationsResult,
+          statusHistoryResult,
+        ] =
       await Promise.all([
         pool.query(
           `SELECT
@@ -248,6 +277,21 @@ router.get("/:id", requireAdmin, async (req, res) => {
            ORDER BY id ASC`,
           [id]
         ),
+        pool.query(
+          `SELECT
+             h.id,
+             h.previous_status,
+             h.new_status,
+             h.note,
+             h.created_at,
+             a.full_name AS admin_name,
+             a.email AS admin_email
+           FROM order_status_history h
+           JOIN admin_users a ON a.id = h.changed_by
+           WHERE h.order_id = $1
+           ORDER BY h.created_at ASC, h.id ASC`,
+          [id]
+        ),
       ]);
 
     res.status(200).json({
@@ -257,8 +301,9 @@ router.get("/:id", requireAdmin, async (req, res) => {
         items: itemsResult.rows,
         payments: paymentsResult.rows,
         inventoryReservations: reservationsResult.rows,
-      },
-    });
+        statusHistory: statusHistoryResult.rows,
+  },
+});
   } catch (error) {
     console.error("Admin order detail failed:", error);
 
@@ -266,6 +311,111 @@ router.get("/:id", requireAdmin, async (req, res) => {
       success: false,
       message: "Unable to load order details.",
     });
+  }
+});
+
+// Advance an order through its fulfilment lifecycle.
+router.patch("/:id/status", requireAdmin, async (req, res) => {
+  const id = String(req.params.id);
+
+  if (!isValidOrderId(id)) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid order ID.",
+    });
+    return;
+  }
+
+  const { status, note } = req.body ?? {};
+
+  const validStatuses = ["processing", "shipped", "delivered"];
+
+  if (
+    typeof status !== "string" ||
+    !validStatuses.includes(status)
+  ) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid fulfilment status.",
+    });
+    return;
+  }
+
+  if (
+    note !== undefined &&
+    (typeof note !== "string" || note.length > 500)
+  ) {
+    res.status(400).json({
+      success: false,
+      message: "Note must be a string of 500 characters or fewer.",
+    });
+    return;
+  }
+
+  if (!req.admin?.id) {
+    res.status(401).json({
+      success: false,
+      message: "Admin authentication required.",
+    });
+    return;
+  }
+
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const history = await updateOrderStatus(
+      client,
+      id,
+      status as NextFulfilmentStatus,
+      req.admin.id,
+      note
+    );
+
+    await client.query("COMMIT");
+
+    res.status(200).json({
+      success: true,
+      message: `Order successfully updated to ${status}.`,
+      data: {
+        history,
+      },
+    });
+  } catch (error) {
+    await client.query("ROLLBACK");
+
+    const message =
+      error instanceof Error ? error.message : "";
+
+    if (message.startsWith("ORDER_NOT_FOUND:")) {
+      res.status(404).json({
+        success: false,
+        message: "Order not found.",
+      });
+      return;
+    }
+
+    if (
+      message.startsWith("ORDER_STATUS_NOT_PROCESSABLE:") ||
+      message.startsWith("INVALID_ORDER_TRANSITION:")
+    ) {
+      res.status(409).json({
+        success: false,
+        message:
+          "This order cannot move to the requested status. Check its current status.",
+      });
+      return;
+    }
+
+    console.error("Admin order status update failed:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to update order status.",
+    });
+  } finally {
+    client.release();
   }
 });
 

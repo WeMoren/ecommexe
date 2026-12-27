@@ -47,6 +47,16 @@ type InventoryReservation = {
   updated_at: string;
 };
 
+type StatusHistory = {
+  id: number;
+  previous_status: string;
+  new_status: string;
+  note: string | null;
+  created_at: string;
+  admin_name: string;
+  admin_email: string;
+};
+
 type Order = {
   id: number;
   customer_id: number;
@@ -66,6 +76,7 @@ type Order = {
   items: OrderItem[];
   payments: Payment[];
   inventoryReservations: InventoryReservation[];
+  statusHistory: StatusHistory[];
 };
 
 function formatCurrency(amount: number | string, currency = "NGN") {
@@ -121,6 +132,10 @@ export default function OrderDetails({ orderId }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+const [updatingStatus, setUpdatingStatus] = useState(false);
+const [statusNote, setStatusNote] = useState("");
+const [statusError, setStatusError] = useState("");
+
   const loadOrder = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -156,6 +171,52 @@ export default function OrderDetails({ orderId }: Props) {
       setLoading(false);
     }
   }, [orderId, router]);
+
+    const advanceOrderStatus = async (
+    nextStatus: "processing" | "shipped" | "delivered"
+  ) => {
+    setUpdatingStatus(true);
+    setStatusError("");
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/admin/orders/${encodeURIComponent(orderId)}/status`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            status: nextStatus,
+            note: statusNote,
+          }),
+        }
+      );
+
+      if (response.status === 401) {
+        router.replace("/admin/login");
+        return;
+      }
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Unable to update order status.");
+      }
+
+      setStatusNote("");
+      await loadOrder();
+    } catch (err) {
+      setStatusError(
+        err instanceof Error
+          ? err.message
+          : "Unable to update order status."
+      );
+    } finally {
+      setUpdatingStatus(false);
+    }
+  };
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
@@ -227,6 +288,49 @@ export default function OrderDetails({ orderId }: Props) {
           <p>Order status: <span className={`${styles.statusBadge} ${getStatusClass(order.status)}`}>{formatStatus(order.status)}</span></p>
           <p>Items: {order.items.length}</p>
           <p>Inventory reserved: {order.inventory_reserved ? "Yes" : "No"}</p>
+
+          {order.status !== "pending" && order.status !== "delivered" && (
+            <div className={styles.statusControls}>
+                <label htmlFor="statusNote">Update note (optional)</label>
+
+                <textarea
+                id="statusNote"
+                value={statusNote}
+                onChange={(event) => setStatusNote(event.target.value)}
+                maxLength={500}
+                placeholder="Add a fulfilment note..."
+                disabled={updatingStatus}
+                />
+
+                {statusError && (
+                <p className={styles.error}>{statusError}</p>
+                )}
+
+                <button
+                type="button"
+                className={styles.refreshButton}
+                disabled={updatingStatus}
+                onClick={() =>
+                    void advanceOrderStatus(
+                    order.status === "paid"
+                        ? "processing"
+                        : order.status === "processing"
+                        ? "shipped"
+                        : "delivered"
+                    )
+                }
+                >
+                <Package size={15} />
+                {updatingStatus
+                    ? "Updating..."
+                    : order.status === "paid"
+                    ? "Start Processing"
+                    : order.status === "processing"
+                        ? "Mark as Shipped"
+                        : "Mark as Delivered"}
+                </button>
+            </div>
+            )}
         </section>
 
         <section className={styles.detailCard}>
@@ -313,6 +417,43 @@ export default function OrderDetails({ orderId }: Props) {
           </div>
         )}
       </section>
+
+
+            <section className={styles.detailSection}>
+  <h2><Package size={18} /> Order Status History</h2>
+
+  {order.statusHistory.length === 0 ? (
+    <div className={styles.stateMessage}>
+      No manual status changes recorded yet.
+    </div>
+  ) : (
+    <div className={styles.statusTimeline}>
+      {order.statusHistory.map((entry) => (
+        <article key={entry.id} className={styles.timelineEntry}>
+          <div className={styles.timelineMarker} />
+
+          <div className={styles.timelineContent}>
+            <div className={styles.timelineHeading}>
+              <strong>
+                {formatStatus(entry.previous_status)} → {formatStatus(entry.new_status)}
+              </strong>
+
+              <span>{formatDate(entry.created_at)}</span>
+            </div>
+
+            <p>
+              Updated by {entry.admin_name || entry.admin_email}
+            </p>
+
+            {entry.note && (
+              <p className={styles.timelineNote}>{entry.note}</p>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  )}
+</section>
 
       <section className={styles.detailSection}>
         <h2><Warehouse size={18} /> Inventory Reservations</h2>
