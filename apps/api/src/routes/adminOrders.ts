@@ -1,0 +1,272 @@
+import { Router } from "express";
+import pool from "../config/database.js";
+import { requireAdmin } from "../middleware/requireAdmin.js";
+
+const router = Router();
+
+const ORDER_STATUSES = ["pending", "paid"] as const;
+const PAYMENT_STATUSES = ["pending", "success", "failed"] as const;
+
+function isPositiveInteger(value: number): boolean {
+  return Number.isSafeInteger(value) && value > 0;
+}
+
+// List orders with search, filters and pagination.
+router.get("/", requireAdmin, async (req, res) => {
+  try {
+    const pageValue = Number(req.query.page ?? 1);
+    const limitValue = Number(req.query.limit ?? 20);
+
+    const page = isPositiveInteger(pageValue) ? pageValue : 1;
+    const limit = isPositiveInteger(limitValue)
+      ? Math.min(limitValue, 100)
+      : 20;
+
+    const search = String(req.query.search ?? "").trim();
+    const orderStatus = String(req.query.status ?? "all");
+    const paymentStatus = String(req.query.paymentStatus ?? "all");
+
+    if (
+      orderStatus !== "all" &&
+      !ORDER_STATUSES.includes(orderStatus as typeof ORDER_STATUSES[number])
+    ) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid order status filter.",
+      });
+      return;
+    }
+
+    if (
+      paymentStatus !== "all" &&
+      !PAYMENT_STATUSES.includes(paymentStatus as typeof PAYMENT_STATUSES[number])
+    ) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid payment status filter.",
+      });
+      return;
+    }
+
+    const conditions: string[] = [];
+    const values: Array<string | number> = [];
+
+    if (orderStatus !== "all") {
+      values.push(orderStatus);
+      conditions.push(`o.status = $${values.length}`);
+    }
+
+    if (paymentStatus !== "all") {
+      values.push(paymentStatus);
+      conditions.push(`
+        EXISTS (
+          SELECT 1
+          FROM payments filtered_payment
+          WHERE filtered_payment.order_id = o.id
+            AND filtered_payment.status = $${values.length}
+        )
+      `);
+    }
+
+    if (search) {
+      values.push(`%${search}%`);
+      const searchParameter = `$${values.length}`;
+
+      conditions.push(`(
+        o.order_number ILIKE ${searchParameter}
+        OR c.full_name ILIKE ${searchParameter}
+        OR c.email ILIKE ${searchParameter}
+        OR c.phone ILIKE ${searchParameter}
+      )`);
+    }
+
+    const whereClause = conditions.length
+      ? `WHERE ${conditions.join(" AND ")}`
+      : "";
+
+    const countResult = await pool.query(
+      `SELECT COUNT(*)::int AS total
+       FROM orders o
+       LEFT JOIN customers c ON c.id = o.customer_id
+       ${whereClause}`,
+      values
+    );
+
+    const listValues = [
+      ...values,
+      limit,
+      (page - 1) * limit,
+    ];
+
+    const result = await pool.query(
+      `SELECT
+         o.id,
+         o.order_number,
+         o.total_amount,
+         o.currency,
+         o.status,
+         o.inventory_reserved,
+         o.created_at,
+         o.updated_at,
+         c.full_name AS customer_name,
+         c.email AS customer_email,
+         c.phone AS customer_phone,
+         COALESCE(item_counts.item_count, 0)::int AS item_count,
+         COALESCE(latest_payment.status, 'unpaid') AS payment_status,
+         latest_payment.reference AS payment_reference,
+         latest_payment.provider AS payment_provider,
+         latest_payment.paid_at
+       FROM orders o
+       LEFT JOIN customers c ON c.id = o.customer_id
+       LEFT JOIN LATERAL (
+         SELECT COUNT(*)::int AS item_count
+         FROM order_items
+         WHERE order_id = o.id
+       ) item_counts ON TRUE
+       LEFT JOIN LATERAL (
+         SELECT status, reference, provider, paid_at
+         FROM payments
+         WHERE order_id = o.id
+         ORDER BY created_at DESC, id DESC
+         LIMIT 1
+       ) latest_payment ON TRUE
+       ${whereClause}
+       ORDER BY o.created_at DESC, o.id DESC
+       LIMIT $${listValues.length - 1}
+       OFFSET $${listValues.length}`,
+      listValues
+    );
+
+    const total = countResult.rows[0].total as number;
+
+    res.status(200).json({
+      success: true,
+      data: result.rows,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    });
+  } catch (error) {
+    console.error("Admin order list failed:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to load orders.",
+    });
+  }
+});
+
+// Get a single order with its items, payment attempts and reservations.
+router.get("/:id", requireAdmin, async (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!isPositiveInteger(id)) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid order ID.",
+    });
+    return;
+  }
+
+  try {
+    const orderResult = await pool.query(
+      `SELECT
+         o.id,
+         o.customer_id,
+         o.order_number,
+         o.total_amount,
+         o.currency,
+         o.status,
+         o.delivery_address,
+         o.delivery_instructions,
+         o.inventory_reserved,
+         o.paid_payment_id,
+         o.created_at,
+         o.updated_at,
+         c.full_name AS customer_name,
+         c.email AS customer_email,
+         c.phone AS customer_phone
+       FROM orders o
+       LEFT JOIN customers c ON c.id = o.customer_id
+       WHERE o.id = $1`,
+      [id]
+    );
+
+    if (orderResult.rowCount === 0) {
+      res.status(404).json({
+        success: false,
+        message: "Order not found.",
+      });
+      return;
+    }
+
+    const [itemsResult, paymentsResult, reservationsResult] =
+      await Promise.all([
+        pool.query(
+          `SELECT
+             id,
+             product_id,
+             product_name,
+             quantity,
+             unit_price,
+             subtotal
+           FROM order_items
+           WHERE order_id = $1
+           ORDER BY id ASC`,
+          [id]
+        ),
+        pool.query(
+          `SELECT
+             id,
+             provider,
+             reference,
+             amount,
+             currency,
+             status,
+             paid_at,
+             created_at,
+             authorization_url
+           FROM payments
+           WHERE order_id = $1
+           ORDER BY created_at DESC, id DESC`,
+          [id]
+        ),
+        pool.query(
+          `SELECT
+             id,
+             product_id,
+             quantity,
+             status,
+             expires_at,
+             created_at,
+             updated_at
+           FROM inventory_reservations
+           WHERE order_id = $1
+           ORDER BY id ASC`,
+          [id]
+        ),
+      ]);
+
+    res.status(200).json({
+      success: true,
+      data: {
+        ...orderResult.rows[0],
+        items: itemsResult.rows,
+        payments: paymentsResult.rows,
+        inventoryReservations: reservationsResult.rows,
+      },
+    });
+  } catch (error) {
+    console.error("Admin order detail failed:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to load order details.",
+    });
+  }
+});
+
+export default router;

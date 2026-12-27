@@ -202,6 +202,11 @@ export default function AdminDashboardPage() {
                     return;
                   }
 
+                  if (item.label === "Orders") {
+                    router.push("/admin/orders");
+                    return;
+                  }
+
                   setActiveSection(item.label);
                 }}
               >

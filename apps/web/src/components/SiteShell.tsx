@@ -1,11 +1,12 @@
 "use client";
 
+import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import Header from "./Header";
 import Footer from "./Footer";
 import { CartProvider } from "./CartProvider";
 
-export default function SiteShell({
+function SiteShellContent({
   children,
 }: {
   children: React.ReactNode;
@@ -23,5 +24,17 @@ export default function SiteShell({
       {children}
       <Footer />
     </CartProvider>
+  );
+}
+
+export default function SiteShell({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <Suspense fallback={null}>
+      <SiteShellContent>{children}</SiteShellContent>
+    </Suspense>
   );
 }
