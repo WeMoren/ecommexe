@@ -13,6 +13,8 @@ import webhookRouter from "./routes/webhook.js";
 import productsRouter from "./routes/products.js";
 import adminProductsRouter from "./routes/adminProducts.js";
 import categoriesRouter from "./routes/categories.js";
+import adminUploadsRouter from "./routes/adminUploads.js";
+
 
 const app = express();
 
@@ -82,6 +84,7 @@ app.use("/api/admin/auth/login", adminAuthLimiter);
 app.use("/api/admin/auth", adminAuthRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/admin", adminProductsRouter);
+app.use("/api/admin/uploads", adminUploadsRouter);
 app.use("/api/categories", categoriesRouter);
 app.use("/api/products", productsRouter);
 

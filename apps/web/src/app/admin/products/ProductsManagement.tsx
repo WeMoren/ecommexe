@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Plus,
@@ -11,6 +12,8 @@ import {
   ChevronRight,
   RefreshCw,
   X,
+  ImagePlus,
+  Upload,
 } from "lucide-react";
 import styles from "./products.module.css";
 import Image from "next/image";
@@ -18,6 +21,9 @@ import Image from "next/image";
 const API_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
 ).replace(/\/$/, "");
+
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 type Category = {
   id: number;
@@ -71,6 +77,7 @@ const emptyForm: ProductForm = {
 
 export default function ProductsManagement() {
   const router = useRouter();
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -82,11 +89,36 @@ export default function ProductsManagement() {
   const [categoryId, setCategoryId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
   const [formOpen, setFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [form, setForm] = useState<ProductForm>(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [actionError, setActionError] = useState("");
+
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [uploadStatus, setUploadStatus] = useState("");
+
+  // Release temporary browser image previews when they change or unmount.
+  useEffect(() => {
+    return () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+
+  const clearSelectedImage = () => {
+    setSelectedImage(null);
+    setPreviewUrl("");
+    setUploadStatus("");
+
+    if (imageInputRef.current) {
+      imageInputRef.current.value = "";
+    }
+  };
 
   const loadCategories = useCallback(async () => {
     try {
@@ -122,7 +154,9 @@ export default function ProductsManagement() {
         status,
       });
 
-      if (categoryId) params.set("categoryId", categoryId);
+      if (categoryId) {
+        params.set("categoryId", categoryId);
+      }
 
       const response = await fetch(
         `${API_URL}/api/admin/products?${params.toString()}`,
@@ -156,22 +190,23 @@ export default function ProductsManagement() {
   }, [page, search, status, categoryId, router]);
 
   useEffect(() => {
-  const timeoutId = window.setTimeout(() => {
-    void loadCategories();
-  }, 0);
+    const timeoutId = window.setTimeout(() => {
+      void loadCategories();
+    }, 0);
 
-  return () => window.clearTimeout(timeoutId);
-}, [loadCategories]);
+    return () => window.clearTimeout(timeoutId);
+  }, [loadCategories]);
 
-useEffect(() => {
-  const timeoutId = window.setTimeout(() => {
-    void loadProducts();
-  }, 0);
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      void loadProducts();
+    }, 0);
 
-  return () => window.clearTimeout(timeoutId);
-}, [loadProducts]);
+    return () => window.clearTimeout(timeoutId);
+  }, [loadProducts]);
 
   const openCreateForm = () => {
+    clearSelectedImage();
     setEditingProduct(null);
     setForm(emptyForm);
     setActionError("");
@@ -179,7 +214,9 @@ useEffect(() => {
   };
 
   const openEditForm = (product: Product) => {
+    clearSelectedImage();
     setEditingProduct(product);
+
     setForm({
       category_id: String(product.category_id),
       sku: product.sku,
@@ -193,8 +230,16 @@ useEffect(() => {
       low_stock_threshold: String(product.low_stock_threshold),
       track_inventory: product.track_inventory,
     });
+
     setActionError("");
     setFormOpen(true);
+  };
+
+  const closeForm = () => {
+    if (saving) return;
+
+    clearSelectedImage();
+    setFormOpen(false);
   };
 
   const updateForm = (
@@ -204,31 +249,112 @@ useEffect(() => {
     setForm((current) => ({ ...current, [field]: value }));
   };
 
+  const handleImageSelection = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    setActionError("");
+    setUploadStatus("");
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setActionError("Only JPEG, PNG, and WebP images are allowed.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      setActionError("Image must be 5 MB or smaller.");
+      event.target.value = "";
+      return;
+    }
+
+    setSelectedImage(file);
+    setPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const uploadProductImage = async (file: File): Promise<string> => {
+    setUploading(true);
+    setUploadStatus("Uploading image to Cloudinary...");
+
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+
+      const response = await fetch(
+        `${API_URL}/api/admin/uploads/product-image`,
+        {
+          method: "POST",
+          credentials: "include",
+          body: formData,
+        }
+      );
+
+      if (response.status === 401) {
+        router.replace("/admin/login");
+        throw new Error("Your session has expired. Please log in again.");
+      }
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success || !result.data?.imageUrl) {
+        throw new Error(result.message || "Unable to upload product image.");
+      }
+
+      setUploadStatus("Image uploaded successfully.");
+      return result.data.imageUrl;
+    } catch (err) {
+      setUploadStatus("");
+
+      throw new Error(
+        err instanceof Error ? err.message : "Unable to upload product image."
+      );
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const saveProduct = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (!selectedImage && !form.image_url.trim()) {
+      setActionError("Please select a product image.");
+      return;
+    }
+
     setSaving(true);
     setActionError("");
 
-    const payload: Record<string, unknown> = {
-      category_id: Number(form.category_id),
-      sku: form.sku.trim(),
-      name: form.name.trim(),
-      slug: form.slug.trim(),
-      description: form.description.trim(),
-      price: Number(form.price),
-      old_price: form.old_price.trim() === "" ? null : Number(form.old_price),
-      image_url: form.image_url.trim(),
-      low_stock_threshold: Number(form.low_stock_threshold),
-      track_inventory: form.track_inventory,
-    };
-
-    if (!editingProduct) {
-      payload.stock_quantity = form.track_inventory
-        ? Number(form.stock_quantity)
-        : 0;
-    }
-
     try {
+      let imageUrl = form.image_url.trim();
+
+      // Upload the selected image before saving the product.
+      if (selectedImage) {
+        imageUrl = await uploadProductImage(selectedImage);
+      }
+
+      const payload: Record<string, unknown> = {
+        category_id: Number(form.category_id),
+        sku: form.sku.trim(),
+        name: form.name.trim(),
+        slug: form.slug.trim(),
+        description: form.description.trim(),
+        price: Number(form.price),
+        old_price:
+          form.old_price.trim() === "" ? null : Number(form.old_price),
+        image_url: imageUrl,
+        low_stock_threshold: Number(form.low_stock_threshold),
+        track_inventory: form.track_inventory,
+      };
+
+      if (!editingProduct) {
+        payload.stock_quantity = form.track_inventory
+          ? Number(form.stock_quantity)
+          : 0;
+      }
+
       const response = await fetch(
         editingProduct
           ? `${API_URL}/api/admin/products/${editingProduct.id}`
@@ -252,6 +378,7 @@ useEffect(() => {
         throw new Error(result.message || "Unable to save product.");
       }
 
+      clearSelectedImage();
       setFormOpen(false);
       await loadProducts();
     } catch (err) {
@@ -355,6 +482,7 @@ useEffect(() => {
 
       <div className={styles.resultsBar}>
         <span>{total} products</span>
+
         <button
           className={styles.refreshButton}
           onClick={loadProducts}
@@ -387,34 +515,39 @@ useEffect(() => {
                 <th>Actions</th>
               </tr>
             </thead>
+
             <tbody>
               {products.map((product) => (
                 <tr key={product.id}>
                   <td>
                     <div className={styles.productCell}>
-
                       <Image
-                          src={product.image_url}
-                          alt={product.name}
-                          width={64}
-                          height={64}
-                          className={styles.productImage}
-                        />
+                        src={product.image_url}
+                        alt={product.name}
+                        width={64}
+                        height={64}
+                        className={styles.productImage}
+                      />
                       <span>{product.name}</span>
                     </div>
                   </td>
+
                   <td>{product.sku}</td>
                   <td>{product.category_name || "—"}</td>
+
                   <td>
-                    ₦{Number(product.price).toLocaleString("en-NG", {
+                    ₦
+                    {Number(product.price).toLocaleString("en-NG", {
                       minimumFractionDigits: 2,
                     })}
                   </td>
+
                   <td>
                     {product.track_inventory
                       ? product.stock_quantity
                       : "Not tracked"}
                   </td>
+
                   <td>
                     <span
                       className={
@@ -426,6 +559,7 @@ useEffect(() => {
                       {product.is_active ? "Active" : "Inactive"}
                     </span>
                   </td>
+
                   <td>
                     <div className={styles.actions}>
                       <button
@@ -436,6 +570,7 @@ useEffect(() => {
                       >
                         <Pencil size={16} />
                       </button>
+
                       {product.is_active && (
                         <button
                           className={`${styles.iconButton} ${styles.dangerButton}`}
@@ -459,6 +594,7 @@ useEffect(() => {
         <span>
           Page {page} of {totalPages}
         </span>
+
         <div>
           <button
             className={styles.pageButton}
@@ -468,6 +604,7 @@ useEffect(() => {
           >
             <ChevronLeft size={17} />
           </button>
+
           <button
             className={styles.pageButton}
             onClick={() =>
@@ -494,15 +631,18 @@ useEffect(() => {
                 <h2 id="product-form-title">
                   {editingProduct ? "Edit product" : "Add product"}
                 </h2>
+
                 <p>
                   {editingProduct
                     ? "Update product information."
                     : "Add a new item to your catalogue."}
                 </p>
               </div>
+
               <button
                 className={styles.iconButton}
-                onClick={() => setFormOpen(false)}
+                onClick={closeForm}
+                disabled={saving}
                 aria-label="Close form"
               >
                 <X size={19} />
@@ -530,6 +670,7 @@ useEffect(() => {
                     onChange={(event) => updateForm("sku", event.target.value)}
                   />
                 </label>
+
                 <label>
                   Category
                   <select
@@ -558,17 +699,64 @@ useEffect(() => {
                 />
               </label>
 
-              <label>
-                Image URL
+              <div className={styles.imageUploadSection}>
+                <span className={styles.imageUploadLabel}>
+                  Product image
+                </span>
+
                 <input
-                  required
-                  type="url"
-                  value={form.image_url}
-                  onChange={(event) =>
-                    updateForm("image_url", event.target.value)
-                  }
+                  ref={imageInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleImageSelection}
+                  disabled={saving}
+                  hidden
                 />
-              </label>
+
+                <button
+                  type="button"
+                  className={styles.imageUploadButton}
+                  onClick={() => imageInputRef.current?.click()}
+                  disabled={saving}
+                >
+                  {selectedImage ? (
+                    <>
+                      <Upload size={16} />
+                      Choose another image
+                    </>
+                  ) : (
+                    <>
+                      <ImagePlus size={16} />
+                      {editingProduct ? "Replace image" : "Select image"}
+                    </>
+                  )}
+                </button>
+
+                <span className={styles.imageUploadHint}>
+                  JPEG, PNG or WebP. Maximum file size: 5 MB.
+                  {selectedImage && ` Selected: ${selectedImage.name}`}
+                </span>
+
+                {(previewUrl || form.image_url) && (
+                  <div className={styles.imagePreview}>
+                    <Image
+                      src={previewUrl || form.image_url}
+                      alt="Product image preview"
+                      fill
+                      unoptimized
+                      sizes="220px"
+                      style={{ objectFit: "contain" }}
+                    />
+                  </div>
+                )}
+
+                {uploading && (
+                  <span className={styles.uploadStatus}>
+                    <RefreshCw size={14} />
+                    {uploadStatus}
+                  </span>
+                )}
+              </div>
 
               <label>
                 Description
@@ -595,6 +783,7 @@ useEffect(() => {
                     }
                   />
                 </label>
+
                 <label>
                   Old price (₦)
                   <input
@@ -611,8 +800,9 @@ useEffect(() => {
 
               {editingProduct ? (
                 <div className={styles.stockNotice}>
-                  Current stock: <strong>{editingProduct.stock_quantity}</strong>
-                  . Stock adjustments are handled in Inventory Management.
+                  Current stock:{" "}
+                  <strong>{editingProduct.stock_quantity}</strong>. Stock
+                  adjustments are handled in Inventory Management.
                 </div>
               ) : (
                 <label>
@@ -662,21 +852,24 @@ useEffect(() => {
                 <button
                   type="button"
                   className={styles.secondaryButton}
-                  onClick={() => setFormOpen(false)}
+                  onClick={closeForm}
                   disabled={saving}
                 >
                   Cancel
                 </button>
+
                 <button
                   type="submit"
                   className={styles.primaryButton}
-                  disabled={saving}
+                  disabled={saving || uploading}
                 >
-                  {saving
-                    ? "Saving..."
-                    : editingProduct
-                      ? "Save changes"
-                      : "Create product"}
+                  {uploading
+                    ? "Uploading image..."
+                    : saving
+                      ? "Saving..."
+                      : editingProduct
+                        ? "Save changes"
+                        : "Create product"}
                 </button>
               </div>
             </form>
