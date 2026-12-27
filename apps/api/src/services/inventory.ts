@@ -127,10 +127,12 @@ export async function consumeInventory(
   }
 
   const order = orderResult.rows[0];
-
   // Legacy orders already paid before inventory reservations existed.
   // Never deduct their stock retroactively.
-  if (!order.inventory_reserved && order.status === "paid") {
+  if (
+    !order.inventory_reserved &&
+    ["paid", "processing", "shipped", "delivered"].includes(order.status)
+  ) {
     return;
   }
 

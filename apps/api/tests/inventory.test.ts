@@ -416,16 +416,18 @@ test("does not deduct stock retroactively for legacy paid orders", async () => {
   await withFixture(async (client, fixture) => {
     await addOrderItem(client, fixture.orderId, fixture.productId, 3);
 
-    await client.query(
-      "UPDATE orders SET status = 'paid' WHERE id = $1",
-      [fixture.orderId]
-    );
+    for (const status of ["paid", "processing", "shipped", "delivered"]) {
+        await client.query(
+            "UPDATE orders SET status = $1 WHERE id = $2",
+            [status, fixture.orderId]
+        );
 
-    await consumeInventory(
-      client,
-      fixture.orderId,
-      "TEST-LEGACY-PAID"
-    );
+        await consumeInventory(
+            client,
+            fixture.orderId,
+            `TEST-LEGACY-${status.toUpperCase()}`
+        );
+    }
 
     const product = await client.query(
       "SELECT stock_quantity FROM products WHERE id = $1",
