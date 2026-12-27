@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import OrderDetails from "./OrderDetails";
@@ -7,7 +8,7 @@ type Props = {
   params: Promise<{ id: string }>;
 };
 
-export default async function AdminOrderDetailsPage({ params }: Props) {
+async function OrderDetailsContent({ params }: Props) {
   const { id } = await params;
 
   return (
@@ -28,5 +29,13 @@ export default async function AdminOrderDetailsPage({ params }: Props) {
 
       <OrderDetails orderId={id} />
     </>
+  );
+}
+
+export default function AdminOrderDetailsPage({ params }: Props) {
+  return (
+    <Suspense fallback={<div className={styles.stateMessage}>Loading order details...</div>}>
+      <OrderDetailsContent params={params} />
+    </Suspense>
   );
 }
