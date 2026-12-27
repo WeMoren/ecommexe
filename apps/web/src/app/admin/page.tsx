@@ -192,6 +192,11 @@ export default function AdminDashboardPage() {
                     return;
                   }
 
+                  if (item.label === "Categories") {
+                    router.push("/admin/categories");
+                    return;
+                  }
+
                   if (item.label === "Inventory") {
                     router.push("/admin/inventory");
                     return;
