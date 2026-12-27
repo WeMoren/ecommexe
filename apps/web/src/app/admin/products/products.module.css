@@ -814,3 +814,52 @@
 .imagePreview {
   position: relative;
 }
+
+
+/* Admin products page header */
+.pageHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 24px 0;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  color: #a5b0ff;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.backLink:hover {
+  color: #f1f2f6;
+}
+
+.pageTitle {
+  margin: 0;
+  color: #f1f2f6;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.pageDescription {
+  margin: 8px 0 0;
+  color: #a1a6b4;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .pageHeader {
+    padding: 20px 16px 0;
+  }
+
+  .pageTitle {
+    font-size: 22px;
+  }
+}
