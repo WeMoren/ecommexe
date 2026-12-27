@@ -192,6 +192,11 @@ export default function AdminDashboardPage() {
                     return;
                   }
 
+                  if (item.label === "Inventory") {
+                    router.push("/admin/inventory");
+                    return;
+                  }
+
                   setActiveSection(item.label);
                 }}
               >
@@ -349,7 +354,7 @@ export default function AdminDashboardPage() {
                       <h2>Stock alerts</h2>
                       <p>Products that need restocking</p>
                     </div>
-                    <button onClick={() => setActiveSection("Inventory")}>
+                    <button onClick={() => router.push("/admin/inventory")}>
                       Inventory <ArrowUpRight size={15} />
                     </button>
                   </div>

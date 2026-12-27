@@ -12,6 +12,7 @@ import paymentsRouter from "./routes/payments.js";
 import webhookRouter from "./routes/webhook.js";
 import productsRouter from "./routes/products.js";
 import adminProductsRouter from "./routes/adminProducts.js";
+import adminInventoryRouter from "./routes/adminInventory.js";
 import categoriesRouter from "./routes/categories.js";
 import adminUploadsRouter from "./routes/adminUploads.js";
 
@@ -84,6 +85,7 @@ app.use("/api/admin/auth/login", adminAuthLimiter);
 app.use("/api/admin/auth", adminAuthRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/admin", adminProductsRouter);
+app.use("/api/admin/inventory", adminInventoryRouter);
 app.use("/api/admin/uploads", adminUploadsRouter);
 app.use("/api/categories", categoriesRouter);
 app.use("/api/products", productsRouter);
