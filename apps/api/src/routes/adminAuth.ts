@@ -20,14 +20,16 @@ const cookieOptions = {
 };
 
 router.post("/login", async (req, res) => {
+const body = req.body ?? {};
+
   const email =
-    typeof req.body.email === "string"
-      ? req.body.email.trim().toLowerCase()
+    typeof body.email === "string"
+      ? body.email.trim().toLowerCase()
       : "";
 
   const password =
-    typeof req.body.password === "string"
-      ? req.body.password
+    typeof body.password === "string"
+      ? body.password
       : "";
 
   if (!email || !password || email.length > 255 || password.length > 128) {
