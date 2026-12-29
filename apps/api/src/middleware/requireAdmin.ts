@@ -64,7 +64,7 @@ export const requireAdmin: RequestHandler = async (req, res, next) => {
     }
 
     const result = await pool.query(
-      `SELECT id, role
+      `SELECT id, role, session_version
        FROM admin_users
        WHERE id = $1 AND is_active = TRUE
        LIMIT 1`,
@@ -75,6 +75,21 @@ export const requireAdmin: RequestHandler = async (req, res, next) => {
       res.status(401).json({
         success: false,
         message: "Admin account is inactive or unavailable.",
+      });
+      return;
+    }
+
+    const currentVersion = Number(result.rows[0].session_version);
+    const tokenVersion = decoded.sessionVersion ?? 0;
+
+    if (
+      typeof tokenVersion !== "number" ||
+      !Number.isInteger(tokenVersion) ||
+      tokenVersion !== currentVersion
+    ) {
+      res.status(401).json({
+        success: false,
+        message: "Your admin session has expired. Please sign in again.",
       });
       return;
     }

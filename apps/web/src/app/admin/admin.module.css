@@ -135,6 +135,19 @@
   font-weight: 800;
 }
 
+.avatar,
+.topAvatar {
+  overflow: hidden;
+}
+
+.avatar img,
+.topAvatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .identityText {
   display: flex;
   min-width: 0;

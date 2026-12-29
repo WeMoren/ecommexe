@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import {
   LayoutDashboard, Package, Tags, Boxes, ShoppingCart,
   CreditCard, Users, LogOut, Menu, X, RefreshCw,
-  TrendingUp, AlertTriangle, ArrowUpRight, ShieldCheck,
+  TrendingUp, AlertTriangle, ArrowUpRight, ShieldCheck, UserRound,
 } from "lucide-react";
 import styles from "./admin.module.css";
+
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/$/, "");
 
@@ -16,6 +17,7 @@ type Admin = {
   fullName: string;
   email: string;
   role: string;
+   avatarUrl?: string | null;
 };
 
 type Overview = {
@@ -54,6 +56,7 @@ const navigation = [
   { label: "Inventory", icon: Boxes },
   { label: "Orders", icon: ShoppingCart },
   { label: "Payments", icon: CreditCard },
+  { label: "My Account", icon: UserRound },
 ];
 
 function formatCurrency(amount: number | string, currency = "NGN") {
@@ -215,6 +218,11 @@ export default function AdminDashboardPage() {
                       return;
                     }
 
+                    if (item.label === "My Account") {
+                      router.push("/admin/account");
+                      return;
+                    }
+
                   setActiveSection(item.label);
                 }}
               >
@@ -229,7 +237,11 @@ export default function AdminDashboardPage() {
         <div className={styles.sidebarBottom}>
           <div className={styles.adminIdentity}>
             <div className={styles.avatar}>
-              {admin?.fullName?.charAt(0)?.toUpperCase() || "A"}
+              {admin?.avatarUrl ? (
+                <img src={admin.avatarUrl} alt="" />
+              ) : (
+                admin?.fullName?.charAt(0)?.toUpperCase() || "A"
+              )}
             </div>
             <div className={styles.identityText}>
               <strong>{admin?.fullName || "Administrator"}</strong>
@@ -257,7 +269,13 @@ export default function AdminDashboardPage() {
           </div>
           <div className={styles.topbarRight}>
             <span className={styles.secureLabel}><ShieldCheck size={16} /> Secure admin</span>
-            <div className={styles.topAvatar}>{admin?.fullName?.charAt(0)?.toUpperCase() || "A"}</div>
+            <div className={styles.topAvatar}>
+            {admin?.avatarUrl ? (
+              <img src={admin.avatarUrl} alt="" />
+            ) : (
+              admin?.fullName?.charAt(0)?.toUpperCase() || "A"
+            )}
+          </div>
           </div>
         </header>
 
