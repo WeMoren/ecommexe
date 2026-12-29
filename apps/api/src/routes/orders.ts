@@ -7,6 +7,7 @@ import {
   releaseInventory,
   reserveInventory,
 } from "../services/inventory.js";
+import { resolveGuestCustomer } from "../services/customerIdentity.js";
 
 
 const router = Router();
@@ -185,16 +186,25 @@ for (const item of items) {
     await client.query("BEGIN");
     transactionStarted = true;
 
-    const customerResult = await client.query(
-      `INSERT INTO customers (full_name, email, phone)
-       VALUES ($1, $2, $3)
-       RETURNING id`,
-      [fullName, email, phone]
+    const customerId = await resolveGuestCustomer(
+      client,
+      fullName,
+      email,
+      phone
     );
 
-    const customerId = customerResult.rows[0].id;
+    if (!customerId) {
+      await client.query("ROLLBACK");
+      transactionStarted = false;
 
-        const productResult = await client.query<{
+      return res.status(409).json({
+        success: false,
+        message:
+          "An account already exists with this email. Please sign in to place your order.",
+      });
+    }
+
+    const productResult = await client.query<{
       id: string;
       name: string;
       price: string;
