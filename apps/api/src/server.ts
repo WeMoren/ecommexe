@@ -127,14 +127,14 @@ async function startServer() {
       ORDER BY table_name;
     `);
 
-    if (result.rows.length !== 9) {
+    if (result.rows.length !== 12) {
       throw new Error(
-        `Expected 9 database tables, found ${result.rows.length}.`
+        `Expected 12 database tables, found ${result.rows.length}.`
       );
     }
 
     console.log("PostgreSQL database connected successfully.");
-    console.log("All 9 EcommExe database tables verified.");
+    console.log("All 12 EcommExe database tables verified.");
 
     app.listen(PORT, () => {
       console.log(`EcommExe API running at http://localhost:${PORT}`);

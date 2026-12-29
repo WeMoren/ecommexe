@@ -6,6 +6,8 @@ import {
   consumeInventory,
 } from "../services/inventory.js";
 
+import type { RefundStatus } from "../services/refunds.js";
+
 const router = Router();
 
 function safeCompare(expected: string, received: string): boolean {
@@ -140,6 +142,9 @@ router.post("/", async (req: Request, res: Response) => {
       amount?: number;
       currency?: string;
       status?: string;
+      id?: number;
+      refund_reference?: string | null;
+      transaction_reference?: string;
     };
   };
 
@@ -150,6 +155,97 @@ router.post("/", async (req: Request, res: Response) => {
       success: false,
       message: "Invalid webhook payload.",
     });
+  }
+
+   const refundEventStatuses: Record<string, RefundStatus> = {
+    "refund.pending": "pending",
+    "refund.processing": "processing",
+    "refund.needs-attention": "needs-attention",
+    "refund.processed": "processed",
+    "refund.failed": "failed",
+  };
+
+  const refundStatus = event.event
+    ? refundEventStatuses[event.event]
+    : undefined;
+
+  if (refundStatus) {
+    const refundReference = event.data?.refund_reference;
+    const providerId = event.data?.id;
+
+    if (!refundReference && !providerId) {
+      console.error("Paystack refund webhook has no matching identifier.");
+      return res.sendStatus(200);
+    }
+
+    const refundClient = await pool.connect();
+
+    try {
+      await refundClient.query("BEGIN");
+
+      const result = await refundClient.query(
+        `SELECT id, status
+         FROM refunds
+         WHERE reference = $1
+            OR provider_refund_id = $2
+         FOR UPDATE`,
+        [refundReference ?? null, providerId ? String(providerId) : null]
+      );
+
+      if (!result.rowCount) {
+        await refundClient.query("COMMIT");
+        console.warn("Unmatched Paystack refund webhook:", refundReference);
+        return res.sendStatus(200);
+      }
+
+      if ((result.rowCount ?? 0) > 1) {
+        throw new Error("AMBIGUOUS_REFUND_WEBHOOK");
+      }
+
+      const refund = result.rows[0];
+      const previousStatus = refund.status;
+
+      if (previousStatus !== "processed" && previousStatus !== refundStatus) {
+        await refundClient.query(
+          `UPDATE refunds
+           SET status = $2,
+               provider_refund_id = COALESCE($3, provider_refund_id),
+               processed_at = CASE
+                 WHEN $2::varchar = 'processed' THEN NOW()
+                 ELSE processed_at
+               END,
+               updated_at = NOW()
+           WHERE id = $1`,
+          [
+            refund.id,
+            refundStatus,
+            providerId ? String(providerId) : null,
+          ]
+        );
+
+        await refundClient.query(
+          `INSERT INTO refund_status_history (
+             refund_id, previous_status, new_status,
+             changed_by, source, note
+           )
+           VALUES ($1, $2, $3, NULL, 'paystack', $4)`,
+          [
+            refund.id,
+            previousStatus,
+            refundStatus,
+            `Paystack webhook: ${event.event}`,
+          ]
+        );
+      }
+
+      await refundClient.query("COMMIT");
+      return res.sendStatus(200);
+    } catch (error) {
+      await refundClient.query("ROLLBACK");
+      throw error;
+    } finally {
+      refundClient.release();
+    }
   }
 
   if (event.event !== "charge.success") {

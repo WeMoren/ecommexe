@@ -66,17 +66,6 @@ router.get("/verify", async (req, res) => {
 
     const payment = paymentResult.rows[0];
 
-    if (payment.payment_status === "success") {
-      return res.status(200).json({
-        success: true,
-        message: "Payment has already been verified.",
-        order: {
-          orderNumber: payment.order_number,
-          status: "paid",
-        },
-      });
-    }
-
     const paystackResponse = await fetch(
       `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
       {
