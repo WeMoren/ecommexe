@@ -171,7 +171,10 @@ export default function AdminDashboardPage() {
         <div className={styles.brand}>
           <span className={styles.brandIcon}>E</span>
           <span>Ecomm<span>Exe</span></span>
-          <button className={styles.closeSidebar} onClick={() => setSidebarOpen(false)} aria-label="Close navigation">
+          <button className={styles.closeSidebar}
+            onClick={() => setSidebarOpen(false)}
+            aria-label="Close navigation"
+              >
             <X size={20} />
           </button>
         </div>
@@ -206,6 +209,11 @@ export default function AdminDashboardPage() {
                     router.push("/admin/orders");
                     return;
                   }
+
+                  if (item.label === "Payments") {
+                      router.push("/admin/payments");
+                      return;
+                    }
 
                   setActiveSection(item.label);
                 }}

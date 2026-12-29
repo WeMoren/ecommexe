@@ -1,0 +1,352 @@
+
+/*.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  padding-bottom: 32px;
+} */
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 20px;
+  box-sizing: border-box;
+  color: #F1F2F6;
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.summaryCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 19px;
+  border: 1px solid var(--admin-border, #292735);
+  border-radius: 13px;
+  background: var(--admin-card, #171620);
+}
+
+.summaryCard > strong {
+  color: var(--admin-text, #f4f2fa);
+  font-size: 23px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.summaryIcon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 9px;
+  color: #c4b5fd;
+  background: rgba(167, 139, 250, 0.12);
+}
+
+.successIcon {
+  color: #6ee7b7;
+  background: rgba(52, 211, 153, 0.1);
+}
+
+.pendingIcon {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.1);
+}
+
+.failedIcon {
+  color: #fca5a5;
+  background: rgba(248, 113, 113, 0.1);
+}
+
+.summaryLabel {
+  color: var(--admin-muted, #a19daf);
+  font-size: 12px;
+}
+
+.summaryHint {
+  color: var(--admin-muted, #a19daf);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.filters {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.searchBox {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: min(100%, 390px);
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--admin-border, #343140);
+  border-radius: 9px;
+  color: var(--admin-muted, #a19daf);
+  background: var(--admin-card, #171620);
+}
+
+.searchBox input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: var(--admin-text, #f4f2fa);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+}
+
+.searchBox input::placeholder {
+  color: var(--admin-muted, #8f8a9d);
+}
+
+.filters select {
+  min-height: 42px;
+  max-width: 100%;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--admin-border, #343140);
+  border-radius: 9px;
+  color: var(--admin-text, #f4f2fa);
+  background: var(--admin-card, #171620);
+  font: inherit;
+  font-size: 13px;
+}
+
+.resultsBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--admin-muted, #a19daf);
+  font-size: 13px;
+}
+
+.refreshButton,
+.pagination button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--admin-border, #343140);
+  border-radius: 8px;
+  color: var(--admin-text, #f4f2fa);
+  background: var(--admin-card, #171620);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.refreshButton:disabled,
+.pagination button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.error {
+  padding: 12px 14px;
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  border-radius: 9px;
+  color: #fca5a5;
+  background: rgba(248, 113, 113, 0.08);
+  font-size: 13px;
+}
+
+.tableContainer {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--admin-border, #292735);
+  border-radius: 12px;
+  background: var(--admin-card, #171620);
+}
+
+.table {
+  width: 100%;
+  min-width: 1040px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table th {
+  padding: 14px 15px;
+  border-bottom: 1px solid var(--admin-border, #343140);
+  color: var(--admin-muted, #a19daf);
+  background: rgba(255, 255, 255, 0.015);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 15px;
+  border-bottom: 1px solid var(--admin-border, #292735);
+  color: var(--admin-text, #e9e6f0);
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.primaryCell {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.primaryCell strong {
+  max-width: 210px;
+  overflow-wrap: anywhere;
+  color: var(--admin-text, #f4f2fa);
+  font-weight: 600;
+}
+
+.primaryCell span,
+.muted {
+  color: var(--admin-muted, #a19daf);
+  font-size: 11px;
+}
+
+.dateCell {
+  min-width: 135px;
+  color: var(--admin-muted, #a19daf) !important;
+  white-space: nowrap;
+}
+
+.amountCell {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.orderLink,
+.viewLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #c4b5fd;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.orderLink:hover,
+.viewLink:hover {
+  color: #ddd6fe;
+  text-decoration: underline;
+}
+
+.viewLink {
+  font-size: 12px;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.statusSuccess {
+  color: #6ee7b7;
+  background: rgba(52, 211, 153, 0.1);
+}
+
+.statusPending {
+  color: #fcd34d;
+  background: rgba(251, 191, 36, 0.1);
+}
+
+.statusFailed {
+  color: #fca5a5;
+  background: rgba(248, 113, 113, 0.1);
+}
+
+.stateMessage {
+  padding: 50px 20px;
+  color: var(--admin-muted, #a19daf);
+  text-align: center;
+  font-size: 13px;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--admin-muted, #a19daf);
+  font-size: 12px;
+}
+
+.pagination > div {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 1000px) {
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .summaryGrid {
+    gap: 10px;
+  }
+
+  .summaryCard {
+    padding: 14px;
+  }
+
+  .summaryCard > strong {
+    font-size: 19px;
+  }
+
+  .toolbar,
+  .filters {
+    width: 100%;
+  }
+
+  .filters {
+    flex-direction: column;
+  }
+
+  .searchBox,
+  .filters select {
+    width: 100%;
+  }
+
+  .pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
