@@ -21,6 +21,7 @@ router.get("/", async (req, res) => {
   if (
     !Number.isInteger(page) ||
     page < 1 ||
+    !Number.isSafeInteger((page - 1) * limit) ||
     !Number.isInteger(limit) ||
     limit < 1 ||
     limit > 100

@@ -854,13 +854,51 @@ if (retryItemsResult.rows.length === 0) {
 
       const retryAuthorizationUrl = retryData.data!.authorization_url!;
 
-      await pool.query(
-        `UPDATE payments
-         SET authorization_url = $1
-         WHERE reference = $2
-           AND status = 'pending'`,
-        [retryAuthorizationUrl, paymentReference]
-      );
+            const retryClient = await pool.connect();
+
+      try {
+        await retryClient.query("BEGIN");
+
+        const paymentResult = await retryClient.query(
+          `SELECT status
+           FROM payments
+           WHERE reference = $1
+           FOR UPDATE`,
+          [paymentReference]
+        );
+
+        if (
+          paymentResult.rows.length === 0 ||
+          paymentResult.rows[0].status !== "pending"
+        ) {
+          await retryClient.query("ROLLBACK");
+
+          return res.status(409).json({
+            success: false,
+            message:
+              "Payment status changed while preparing checkout. Please refresh your order.",
+          });
+        }
+
+        const updateResult = await retryClient.query(
+          `UPDATE payments
+           SET authorization_url = $1
+           WHERE reference = $2
+             AND status = 'pending'`,
+          [retryAuthorizationUrl, paymentReference]
+        );
+
+        if (updateResult.rowCount !== 1) {
+          throw new Error("RETRY_AUTHORIZATION_URL_UPDATE_FAILED");
+        }
+
+        await retryClient.query("COMMIT");
+      } catch (error) {
+        await retryClient.query("ROLLBACK");
+        throw error;
+      } finally {
+        retryClient.release();
+      }
 
       return res.status(201).json({
         success: true,
