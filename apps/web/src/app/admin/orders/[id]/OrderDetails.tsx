@@ -11,6 +11,7 @@ import {
   Warehouse,
 } from "lucide-react";
 import styles from "../orders.module.css";
+import RefundsPanel from "./RefundsPanel";
 
 const API_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
@@ -57,6 +58,40 @@ type StatusHistory = {
   admin_email: string;
 };
 
+type RefundItem = {
+  order_item_id: number;
+  product_name: string;
+  quantity_returned: number;
+  quantity_to_restock: number;
+  restocked_at: string | null;
+};
+
+type RefundHistory = {
+  previous_status: string | null;
+  new_status: string;
+  source: string;
+  note: string | null;
+  created_at: string;
+};
+
+type Refund = {
+  id: number;
+  payment_id: number;
+  amount: string | number;
+  currency: string;
+  reference: string;
+  status: string;
+  reason: string;
+  requested_by: string;
+  requested_by_name: string | null;
+  payment_reference: string;
+  created_at: string;
+  updated_at: string;
+  processed_at: string | null;
+  items: RefundItem[];
+  status_history: RefundHistory[];
+};
+
 type Order = {
   id: number;
   customer_id: number;
@@ -77,6 +112,7 @@ type Order = {
   payments: Payment[];
   inventoryReservations: InventoryReservation[];
   statusHistory: StatusHistory[];
+  refunds: Refund[];
 };
 
 function formatCurrency(amount: number | string, currency = "NGN") {
@@ -418,13 +454,22 @@ const [statusError, setStatusError] = useState("");
         )}
       </section>
 
+      <RefundsPanel
+        orderId={orderId}
+        currency={order.currency}
+        items={order.items}
+        payments={order.payments}
+        refunds={order.refunds || []}
+        onRefresh={loadOrder}
+        paidPaymentId={order.paid_payment_id}
+      />
 
-            <section className={styles.detailSection}>
-  <h2><Package size={18} /> Order Status History</h2>
+      <section className={styles.detailSection}>
+        <h2><Package size={18} /> Order Status History</h2>
 
-  {order.statusHistory.length === 0 ? (
-    <div className={styles.stateMessage}>
-      No manual status changes recorded yet.
+        {order.statusHistory.length === 0 ? (
+          <div className={styles.stateMessage}>
+            No manual status changes recorded yet.
     </div>
   ) : (
     <div className={styles.statusTimeline}>

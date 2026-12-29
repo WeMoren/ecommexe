@@ -122,19 +122,23 @@ async function startServer() {
         'order_items',
         'orders',
         'payments',
-        'products'
+        'products',
+        'order_status_history',
+        'refunds',
+        'refund_items',
+        'refund_status_history'
       )
       ORDER BY table_name;
     `);
 
-    if (result.rows.length !== 12) {
+    if (result.rows.length !== 13) {
       throw new Error(
-        `Expected 12 database tables, found ${result.rows.length}.`
+        `Expected 13 database tables, found ${result.rows.length}.`
       );
     }
 
     console.log("PostgreSQL database connected successfully.");
-    console.log("All 12 EcommExe database tables verified.");
+    console.log("All 13 EcommExe database tables verified.");
 
     app.listen(PORT, () => {
       console.log(`EcommExe API running at http://localhost:${PORT}`);
