@@ -8,7 +8,7 @@ import {
   TrendingUp, AlertTriangle, ArrowUpRight, ShieldCheck, UserRound,
 } from "lucide-react";
 import styles from "./admin.module.css";
-
+import ThemeToggle from "../../components/ThemeToggle";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/$/, "");
 
@@ -267,16 +267,21 @@ export default function AdminDashboardPage() {
             <span>/</span>
             <strong>{activeSection}</strong>
           </div>
+
           <div className={styles.topbarRight}>
-            <span className={styles.secureLabel}><ShieldCheck size={16} /> Secure admin</span>
+            <ThemeToggle />
+            <span className={styles.secureLabel}>
+              <ShieldCheck size={16} /> Secure admin
+            </span>
             <div className={styles.topAvatar}>
-            {admin?.avatarUrl ? (
-              <img src={admin.avatarUrl} alt="" />
-            ) : (
-              admin?.fullName?.charAt(0)?.toUpperCase() || "A"
-            )}
+              {admin?.avatarUrl ? (
+                <img src={admin.avatarUrl} alt="" />
+              ) : (
+                admin?.fullName?.charAt(0)?.toUpperCase() || "A"
+              )}
+            </div>
           </div>
-          </div>
+
         </header>
 
         <div className={styles.content}>

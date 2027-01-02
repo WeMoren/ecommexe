@@ -1,0 +1,7 @@
+
+.themeControl {
+  position: fixed;
+  top: 14px;
+  right: 18px;
+  z-index: 100;
+}

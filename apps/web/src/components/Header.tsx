@@ -12,6 +12,7 @@ import {
 
 import { useCart } from "./CartProvider";
 import styles from "../app/page.module.css";
+import ThemeToggle from "./ThemeToggle";
 
 const categories = [
   { name: "All Categories", slug: "" },
@@ -54,6 +55,7 @@ export default function Header() {
         </form>
 
         <div className={styles.headerActions}>
+          <ThemeToggle />
           <Link href="/account" className={styles.headerAction}>
             <UserRound size={21} />
             <span>Account</span>
