@@ -17,7 +17,9 @@ import adminCategoriesRouter from "./routes/adminCategories.js";
 import adminOrdersRouter from "./routes/adminOrders.js";
 import categoriesRouter from "./routes/categories.js";
 import adminUploadsRouter from "./routes/adminUploads.js";
-
+import customerAuthRouter from "./routes/customerAuth.js";
+import customerGoogleAuthRouter from "./routes/customerGoogleAuth.js";
+import customerRegistrationRouter from "./routes/customerRegistration.js";
 
 const app = express();
 
@@ -43,6 +45,50 @@ const adminAuthLimiter = rateLimit({
   message: {
     success: false,
     message: "Too many login attempts. Please try again later.",
+  },
+});
+
+const customerAuthLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many login attempts. Please try again later.",
+  },
+});
+
+const customerGoogleAuthLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many Google sign-in attempts. Please try again later.",
+  },
+});
+
+const customerRegistrationLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many registration attempts. Please try again later.",
+  },
+});
+
+const customerVerificationLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many email verification attempts. Please try again later.",
   },
 });
 
@@ -93,16 +139,38 @@ app.use("/api/admin/uploads", adminUploadsRouter);
 app.use("/api/admin/orders", adminOrdersRouter);
 app.use("/api/categories", categoriesRouter);
 app.use("/api/products", productsRouter);
+app.use("/api/customer/auth/login", customerAuthLimiter);
+app.use("/api/customer/auth", customerAuthRouter);
+app.use(
+  "/api/customer/auth",
+  customerGoogleAuthLimiter,
+  customerGoogleAuthRouter
+);
+
+app.use("/api/customer/register", customerRegistrationLimiter);
+app.use("/api/customer/verify-email", customerVerificationLimiter);
+app.use("/api/customer", customerRegistrationRouter);
 
 app.use("/api/orders", orderLimiter, ordersRouter);
 app.use("/api/payments", verificationLimiter, paymentsRouter);
 
-app.get("/api/health", (_req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "EcommExe API is running.",
-    timestamp: new Date().toISOString(),
-  });
+
+app.get("/api/health", async (_req, res) => {
+  try {
+    await pool.query("SELECT 1");
+
+    res.status(200).json({
+      success: true,
+      message: "EcommExe API and database are healthy.",
+      timestamp: new Date().toISOString(),
+    });
+  } catch {
+    res.status(503).json({
+      success: false,
+      message: "Database connection unavailable.",
+      timestamp: new Date().toISOString(),
+    });
+  }
 });
 
 async function startServer() {
@@ -117,6 +185,8 @@ async function startServer() {
         'admin_users',
         'categories',
         'customers',
+        'customer_identity_merges',
+        'customer_pending_registrations',
         'inventory_movements',
         'inventory_reservations',
         'order_items',
@@ -131,14 +201,14 @@ async function startServer() {
       ORDER BY table_name;
     `);
 
-    if (result.rows.length !== 13) {
+    if (result.rows.length !== 15) {
       throw new Error(
-        `Expected 13 database tables, found ${result.rows.length}.`
+        `Expected 15 database tables, found ${result.rows.length}.`
       );
     }
 
     console.log("PostgreSQL database connected successfully.");
-    console.log("All 13 EcommExe database tables verified.");
+    console.log("All 15 EcommExe database tables verified.");
 
     app.listen(PORT, () => {
       console.log(`EcommExe API running at http://localhost:${PORT}`);
