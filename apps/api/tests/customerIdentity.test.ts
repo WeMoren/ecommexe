@@ -2,7 +2,10 @@ import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
-import { resolveGuestCustomer } from "../src/services/customerIdentity.js";
+import {
+   resolveGuestCustomer,
+   resolveGoogleCustomer,
+   } from "../src/services/customerIdentity.js";
 
 const { Pool } = pg;
 
@@ -238,6 +241,158 @@ test("concurrent guest requests resolve to the same customer identity", async ()
   } finally {
     firstClient.release();
     secondClient.release();
+    await pool.query("DELETE FROM customers WHERE email = $1", [email]);
+  }
+});
+
+
+test("creates a new Google customer with a verified email", async () => {
+  const email = `${randomUUID()}@example.test`;
+  const googleSubject = `google-${randomUUID()}`;
+
+  try {
+    const result = await resolveGoogleCustomer({
+      googleSubject,
+      email,
+      fullName: "Google Customer",
+      phone: "08000000000",
+    });
+
+    assert.equal(result.status, "created");
+
+    if (result.status !== "created") return;
+
+    const customer = await pool.query(
+      `SELECT email, phone, google_subject, email_verified_at
+       FROM customers WHERE id = $1`,
+      [result.customerId]
+    );
+
+    assert.equal(customer.rows[0].email, email);
+    assert.equal(customer.rows[0].phone, "08000000000");
+    assert.equal(customer.rows[0].google_subject, googleSubject);
+    assert.ok(customer.rows[0].email_verified_at);
+  } finally {
+    await pool.query("DELETE FROM customers WHERE email = $1", [email]);
+  }
+});
+
+test("existing Google customers can sign in without providing a phone", async () => {
+  const email = `${randomUUID()}@example.test`;
+  const googleSubject = `google-${randomUUID()}`;
+  const existingId = await createCustomer(email, {
+    googleSubject,
+    emailVerifiedAt: new Date(),
+  });
+
+  try {
+    const result = await resolveGoogleCustomer({
+      googleSubject,
+      email,
+      fullName: "Google Customer",
+    });
+
+    assert.deepEqual(result, {
+      status: "existing",
+      customerId: existingId,
+    });
+  } finally {
+    await pool.query("DELETE FROM customers WHERE email = $1", [email]);
+  }
+});
+
+test("upgrades an existing guest without changing their identity or phone", async () => {
+  const email = `${randomUUID()}@example.test`;
+  const googleSubject = `google-${randomUUID()}`;
+  const existingId = await createCustomer(email);
+
+  try {
+    const result = await resolveGoogleCustomer({
+      googleSubject,
+      email,
+      fullName: "Google Customer",
+    });
+
+    assert.deepEqual(result, {
+      status: "upgraded",
+      customerId: existingId,
+    });
+
+    const customer = await pool.query(
+      `SELECT full_name, phone, google_subject, email_verified_at
+       FROM customers WHERE id = $1`,
+      [existingId]
+    );
+
+    assert.equal(customer.rows[0].full_name, "Customer Identity Test");
+    assert.equal(customer.rows[0].phone, "08000000000");
+    assert.equal(customer.rows[0].google_subject, googleSubject);
+    assert.ok(customer.rows[0].email_verified_at);
+  } finally {
+    await pool.query("DELETE FROM customers WHERE email = $1", [email]);
+  }
+});
+
+test("requires a phone number when creating a new Google customer", async () => {
+  const email = `${randomUUID()}@example.test`;
+
+  try {
+    await assert.rejects(
+      resolveGoogleCustomer({
+        googleSubject: `google-${randomUUID()}`,
+        email,
+        fullName: "Google Customer",
+      }),
+      { message: "GOOGLE_PHONE_REQUIRED" }
+    );
+
+    const result = await pool.query(
+      "SELECT id FROM customers WHERE email = $1",
+      [email]
+    );
+
+    assert.equal(result.rows.length, 0);
+  } finally {
+    await pool.query("DELETE FROM customers WHERE email = $1", [email]);
+  }
+});
+
+test("does not link a Google identity to an existing password account", async () => {
+  const email = `${randomUUID()}@example.test`;
+  await createCustomer(email, {
+    passwordHash: "test-password-hash",
+  });
+
+  try {
+    const result = await resolveGoogleCustomer({
+      googleSubject: `google-${randomUUID()}`,
+      email,
+      fullName: "Google Customer",
+    });
+
+    assert.deepEqual(result, { status: "account_conflict" });
+  } finally {
+    await pool.query("DELETE FROM customers WHERE email = $1", [email]);
+  }
+});
+
+test("rejects a Google identity whose email does not match its linked account", async () => {
+  const email = `${randomUUID()}@example.test`;
+  const googleSubject = `google-${randomUUID()}`;
+  await createCustomer(email, {
+    googleSubject,
+    emailVerifiedAt: new Date(),
+  });
+
+  try {
+    const result = await resolveGoogleCustomer({
+      googleSubject,
+      email: `${randomUUID()}@example.test`,
+      fullName: "Different Customer",
+    });
+
+    assert.deepEqual(result, { status: "account_conflict" });
+  } finally {
     await pool.query("DELETE FROM customers WHERE email = $1", [email]);
   }
 });
