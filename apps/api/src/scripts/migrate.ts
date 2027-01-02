@@ -38,7 +38,7 @@ async function getMigrations() {
 
 async function ensureMigrationTable() {
   await pool.query(`
-    CREATE TABLE IF NOT EXISTS schema_migrations (
+    CREATE TABLE IF NOT EXISTS public.schema_migrations (
       version INTEGER PRIMARY KEY,
       name VARCHAR(255) NOT NULL,
       checksum VARCHAR(64) NOT NULL,
@@ -60,7 +60,7 @@ async function status() {
   `);
 
   const applied = exists.rows[0].exists
-    ? await pool.query("SELECT version, name, checksum FROM schema_migrations ORDER BY version")
+    ? await pool.query("SELECT version, name, checksum FROM public.schema_migrations ORDER BY version")
     : { rows: [] };
 
   for (const migration of migrations) {
@@ -102,14 +102,14 @@ async function baseline() {
 
   await ensureMigrationTable();
 
-  const applied = await pool.query("SELECT version FROM schema_migrations");
+  const applied = await pool.query("SELECT version FROM public.schema_migrations");
 
   if (applied.rows.length > 0) {
     throw new Error("Migration history already exists. Check status before baselining.");
   }
 
   await pool.query(
-    "INSERT INTO schema_migrations (version, name, checksum) VALUES ($1, $2, $3)",
+    "INSERT INTO public.schema_migrations (version, name, checksum) VALUES ($1, $2, $3)",
     [initial.version, initial.name, initial.checksum],
   );
 
@@ -122,7 +122,7 @@ async function migrate() {
   await ensureMigrationTable();
 
     const history = await pool.query(
-    "SELECT COUNT(*)::int AS count FROM schema_migrations",
+    "SELECT COUNT(*)::int AS count FROM public.schema_migrations",
   );
 
   if (history.rows[0].count === 0) {
@@ -145,7 +145,7 @@ async function migrate() {
 
   for (const migration of migrations) {
     const result = await pool.query(
-      "SELECT checksum FROM schema_migrations WHERE version = $1",
+      "SELECT checksum FROM public.schema_migrations WHERE version = $1",
       [migration.version],
     );
 
@@ -162,8 +162,9 @@ async function migrate() {
     try {
       await client.query("BEGIN");
       await client.query(migration.sql);
+      await client.query('RESET search_path');
       await client.query(
-        "INSERT INTO schema_migrations (version, name, checksum) VALUES ($1, $2, $3)",
+        "INSERT INTO public.schema_migrations (version, name, checksum) VALUES ($1, $2, $3)",
         [migration.version, migration.name, migration.checksum],
       );
       await client.query("COMMIT");
