@@ -23,6 +23,9 @@ import customerRegistrationRouter from "./routes/customerRegistration.js";
 
 const app = express();
 
+// Trust the Vercel proxy so rate limiting uses the correct client IP.
+app.set("trust proxy", 1);
+
 const PORT = Number(process.env.PORT) || 5000;
 const WEB_ORIGIN = process.env.WEB_ORIGIN || "http://localhost:3000";
 
